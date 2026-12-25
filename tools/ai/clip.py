@@ -1,32 +1,35 @@
-"""Turn start pictures into short clips on a public Hugging Face Space (free daily GPU allowance).
-usage: clip.py [--left] ai/jobs/NAME.json ...
-Needs no account: a visitor gets 2 GPU minutes a day. HF_TOKEN of a free account raises that to 5.
-Stay inside that allowance: never start extra runs to get a fresh one. --left prints what remains afterwards."""
+"""Turn start pictures into short clips on a public Hugging Face Space, free and without an account.
+usage: clip.py ai/jobs/NAME.json ...      with no names: every job that has no clip in ai/out yet
+Allowance: Hugging Face gives a visitor 2 GPU minutes and 3 runs a day. GitHub starts every action from a new address, so the
+service cannot count us; ai/ledger.json does. At most 3 runs in any 24 hours, and never a way around that.
+With a free account's token in HF_TOKEN the account's own allowance applies as well (5 minutes, also 3 runs a day in April 2026)."""
 import json, os, pathlib, re, shutil, sys, time
-from gradio_client import Client, handle_file
-tok = os.environ.get('HF_TOKEN', '').strip() or None
-print('signed in' if tok else 'no account: visitor allowance')
-def client(sp):
-    try: return Client(sp, token=tok, verbose=False)
-    except TypeError: return Client(sp, hf_token=tok, verbose=False)
-def call(j, **extra):
-    kw = {**j['inputs'], **extra}
+LIMIT = 3; LEDGER = pathlib.Path('ai/ledger.json'); OUT = pathlib.Path('ai/out')
+def used(): return [x for x in (json.loads(LEDGER.read_text()) if LEDGER.exists() else []) if time.time() - x['at'] < 86400]
+def call(j):
+    from gradio_client import Client, handle_file
+    tok = os.environ.get('HF_TOKEN', '').strip() or None
+    try: c = Client(j['space'], token=tok, verbose=False)
+    except TypeError: c = Client(j['space'], hf_token=tok, verbose=False)
+    kw = dict(j['inputs'])
     for k in j.get('files', []): kw[k] = handle_file(kw[k])
-    job = client(j['space']).submit(**kw, api_name=j['api']); t0 = None
-    while not job.done():
-        s = job.status()
-        if t0 is None and 'PROCESSING' in str(s.code) : t0 = time.time()
-        time.sleep(.5)
-    return job.result(), time.time() - (t0 or time.time())
-left = '--left' in sys.argv; bad = 0; j = None; out = pathlib.Path('ai/out'); out.mkdir(parents=True, exist_ok=True)
-for job in [a for a in sys.argv[1:] if a != '--left']:
-    j = json.loads(pathlib.Path(job).read_text()); name = pathlib.Path(job).stem; t = time.time()
-    try: r, w = call(j)
-    except Exception as e: print(name, 'FAILED after', round(time.time() - t), 's:', type(e).__name__, str(e)[:500]); bad += 1; continue
-    r = r if isinstance(r, (list, tuple)) else [r]; v = r[0]
-    while isinstance(v, dict): v = v.get('video') or v.get('path')
-    dst = out / (name + pathlib.Path(str(v)).suffix); shutil.copy(v, dst); print(name, 'ok', dst.stat().st_size, 'bytes; working', round(w), 's of', round(time.time() - t), 's')
-if left and j:   # asks for more than a used allowance can give, so it is refused and nothing runs
-    try: call(j, steps=18); print('allowance: more than the check asked for')
-    except Exception as e: print('allowance:', re.sub(r'<[^>]+>', '', str(e))[:160])
-sys.exit(1 if bad and not any(out.iterdir()) else 0)
+    return c.predict(**kw, api_name=j['api'])
+def note(job): LEDGER.write_text(json.dumps(used() + [{'at': int(time.time()), 'job': job}], indent=1) + '\n')
+def main(names):
+    OUT.mkdir(parents=True, exist_ok=True); jobs = [pathlib.Path(n) for n in names] or sorted(p for p in pathlib.Path('ai/jobs').glob('*.json') if not list(OUT.glob(p.stem + '.*')))
+    if not jobs: print('nothing to do'); return 0
+    ok = 0
+    for p in jobs:
+        u = used()
+        if len(u) >= LIMIT: print(p.stem, 'WAITS: %d runs in the last 24 hours, next one in %.1f h' % (len(u), (86400 - (time.time() - min(x['at'] for x in u[-LIMIT:]))) / 3600)); continue
+        t = time.time()
+        try: r = call(json.loads(p.read_text()))
+        except Exception as e:
+            print(p.stem, 'FAILED:', type(e).__name__, re.sub(r'<[^>]+>', '', str(e))[:400])
+            if 'quota' in str(e) or 'limit' in str(e): print('the allowance is used up: stopping'); break
+            note(p.stem + ' (failed)'); continue
+        v = r[0] if isinstance(r, (list, tuple)) else r
+        while isinstance(v, dict): v = v.get('video') or v.get('path')
+        d = OUT / (p.stem + pathlib.Path(str(v)).suffix); shutil.copy(v, d); ok += 1; note(p.stem); print(p.stem, 'ok', d.stat().st_size, 'bytes in', round(time.time() - t), 's')
+    print(ok, 'new clips'); return 0
+if __name__ == '__main__': sys.exit(main(sys.argv[1:]))

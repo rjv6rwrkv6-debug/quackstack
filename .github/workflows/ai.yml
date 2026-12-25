@@ -1,12 +1,16 @@
-name: AI video lab
+name: AI clips
+# Runs by itself when a new job file is pushed to ai/jobs. Free: no account, no key, at most 3 clips in 24 hours (tools/ai/clip.py counts).
 on:
+  push:
+    branches: [main]
+    paths: ['ai/jobs/**']
   workflow_dispatch:
     inputs:
       script:
         description: File in tools/ai to run
         required: true
         type: choice
-        options: [probe.py, clip.py, src.py, models.py]
+        options: [clip.py, probe.py, src.py, models.py]
       args:
         description: Arguments (names and paths only)
         default: ''
@@ -17,7 +21,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,15 +34,17 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HFTOKEN }}
           ARGS: ${{ inputs.args }}
-          SCRIPT: ${{ inputs.script }}
+          SCRIPT: ${{ inputs.script || 'clip.py' }}
         run: |
           [[ "$ARGS" =~ ^[A-Za-z0-9_./\ -]*$ ]] || { echo "bad arguments"; exit 1; }
-          python "tools/ai/$SCRIPT" $ARGS
+          set -o pipefail
+          python -u "tools/ai/$SCRIPT" $ARGS 2>&1 | tee /tmp/last.txt
       - name: Keep the results
         if: always()
         run: |
-          [ -d ai ] && git add ai; git diff --cached --quiet && exit 0
+          (date -u +%FT%TZ; cat /tmp/last.txt) > ai/last.txt || true
+          git add ai; git diff --cached --quiet && exit 0
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git commit -m "AI video test results"
+          git commit -m "AI clips"
           for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep 5; done; exit 1

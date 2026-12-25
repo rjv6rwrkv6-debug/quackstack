@@ -5,7 +5,7 @@
   "input_image"
  ],
  "inputs": {
-  "input_image": "ai/in/ice.png",
+  "input_image": "ai/in/0003-ice.png",
   "prompt": "2D anime cartoon, bold ink outlines, bright cel shading. The yellow duck opens its beak wide and gulps down the big ice cube in one bite. Right away frost races up its body and the whole duck turns into shiny transparent light blue ice, icicles hang from its beak and wings, snowflakes burst out, it shivers hard and then freezes completely solid like an ice statue with a shocked face. Fast, snappy, bouncy cartoon animation, squash and stretch, steady camera.",
   "steps": 4,
   "negative_prompt": "photorealistic, 3d render, live action, blurry, morphing, extra limbs, extra beak, deformed, text, subtitles, watermark, static, low quality",

@@ -1,5 +1,5 @@
 # How to make the next Short
-Goal: the most views per video, and an early answer on whether this channel can be monetised. One excellent, original, code-rendered Short per run, added to `queue/`. The GitHub action publishes; production never does.
+Goal: the most views per video, and an early answer on whether this channel can be monetised. One excellent, original Short per run, added to `queue/`. The GitHub action publishes; production never does.
 
 ## What our own numbers say (25 Dec 2026, 38 videos)
 - With hourly posting, the first 3 to 5 videos of a day got about 950 to 2,400 views each. Nearly everything after that got under 10. So: **3 a day, 8 hours apart.** Do not add slots unless `stats.json` shows that all three keep getting distribution.
@@ -12,6 +12,7 @@ Goal: the most views per video, and an early answer on whether this channel can 
 - The yellow duck is the channel's own mascot: same design in every film, new situation, new rule and new ending each time. Do not repeat the eat-and-grow idea unless `stats.json` shows it won, and then change the rule.
 - Never use or imitate existing characters (games, films, brands), however well they do for others: channels lose everything to copyright strikes.
 - Humour for a general audience: dry, surprising, a little absurd. No preschool look, no nursery music.
+- **AI film, at most one a day.** `queue/0003-becomes-what-he-eats/` shows the level: our own drawings brought to life by a free AI model (read `tools/ai/README.md`). The run at about 20:17 Korean time makes it, if `ai/ledger.json` has room for 3 clips; if the clips come out badly or the service is down, make a normal film instead, at the level of 0002. The other two runs of the day make normal films (`tools/toon` or a puzzle). Say in the report which kind it was, and compare the two kinds: once five of each are older than 48 h, make more of the one with the higher median.
 - To hold a video back, put `"notBefore": "2026-12-31T13:30:00Z"` in `meta.json`.
 
 ## Steps
@@ -29,7 +30,7 @@ Goal: the most views per video, and an early answer on whether this channel can 
    - Understandable on mute, in any language: at most 5 words on screen. Large, bright subject on a clean background. Text stays out of the bottom 20% and the right edge.
    - Sound synthesised in sync with the action.
    - Title: a short question or an open loop, true to the video. Vary the wording between videos.
-6. No AI-generated footage, no copied footage, characters or music, no logos, no real people's likeness, no engagement bait. Look at what works elsewhere for its structure; never copy it.
+6. AI footage only the way `tools/ai/README.md` says: our own characters and start pictures, nothing that could pass for real, no awkward takes. No copied footage, characters or music, no logos, no real people's likeness, no engagement bait. Look at what works elsewhere for its structure; never copy it.
 7. Data videos: real published figures only, checked against the source, with the source named on screen and in the description.
 8. A recolour or a light variation of an old video does not count as new: YouTube refuses to monetise template content.
 9. Preview a contact sheet and look at it, then render once. Check the finished file with ffprobe and stills over the whole length, the first and last frames included. If it is not better than our median video, do not publish it: fix it or make another.

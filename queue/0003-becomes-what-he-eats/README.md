@@ -1,0 +1,2 @@
+First film with free AI clips. Order: `pics.py` (start pictures and jobs) -> clips in `ai/out/0003-*.mp4` -> from the repository root `python3 tools/ai/finish.py queue/0003-becomes-what-he-eats/edit.json hi` -> `last.py full last` (last shot, own renderer) -> `snd.py a.wav` -> `comp.py full out.mp4` (reads `hi/`, `last/` and `a.wav` in the current folder; `comp.py sheet x.png 0 1 2` for a preview).
+The jobs in `jobs/` are the ones that were run. Beat: 120 a minute, every shot change and every transformation on it.
