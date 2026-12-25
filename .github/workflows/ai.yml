@@ -1,0 +1,44 @@
+name: AI video lab
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: File in tools/ai to run
+        required: true
+        type: choice
+        options: [probe.py, clip.py]
+      args:
+        description: Arguments (names and paths only)
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: ai
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q gradio_client
+      - name: Run
+        env:
+          HF_TOKEN: ${{ secrets.HFTOKEN }}
+          ARGS: ${{ inputs.args }}
+          SCRIPT: ${{ inputs.script }}
+        run: |
+          [[ "$ARGS" =~ ^[A-Za-z0-9_./\ -]*$ ]] || { echo "bad arguments"; exit 1; }
+          python "tools/ai/$SCRIPT" $ARGS
+      - name: Keep the results
+        if: always()
+        run: |
+          [ -d ai ] && git add ai; git diff --cached --quiet && exit 0
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git commit -m "AI video test results"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep 5; done; exit 1
