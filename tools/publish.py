@@ -56,6 +56,8 @@ def refresh(e):
         e['error'] = p['error'].get('message')
 
 YT = {k: os.environ.get('YT_' + k.upper(), '').strip() for k in ('client_id', 'client_secret', 'refresh_token')}
+RAW = dict(YT)
+YT = {k: ''.join(c for c in v if c.isascii() and c not in ' \t\r\n"\',') for k, v in YT.items()}   # tidy up a phone copy-paste
 YT_CHANNEL = 'UCecSV0fgKgInuKwxYVqkFlw'
 GAPI = os.environ.get('GOOGLE_API', 'https://www.googleapis.com')
 GTOKEN = os.environ.get('GOOGLE_TOKEN', 'https://oauth2.googleapis.com/token')
@@ -96,6 +98,9 @@ def main():
     direct = all(YT.values())
     if '--check' in sys.argv:              # sign-in test only
         print('Set:', {k: bool(v) for k, v in YT.items()})
+        t = YT['refresh_token']                # shape only, never the value
+        kind = 'refresh token' if t.startswith('1//') else 'ACCESS TOKEN' if t.startswith('ya29') else 'AUTH CODE' if t.startswith(('4/', '4%2F')) else 'CLIENT SECRET' if t.startswith('GOCSPX') else 'unknown'
+        print('Token looks like:', kind, '| length', len(t), '| characters tidied away', len(RAW['refresh_token']) - len(t))
         login(); print('OK: signed in to QuackStack. Nothing uploaded.'); return
     if not KEY and not direct:
         print('No upload key is set yet: nothing to do.'); return
