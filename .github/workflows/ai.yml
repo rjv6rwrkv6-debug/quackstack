@@ -6,7 +6,7 @@ on:
         description: File in tools/ai to run
         required: true
         type: choice
-        options: [probe.py, clip.py, src.py]
+        options: [probe.py, clip.py, src.py, models.py]
       args:
         description: Arguments (names and paths only)
         default: ''
