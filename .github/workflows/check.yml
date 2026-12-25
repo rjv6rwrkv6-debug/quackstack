@@ -1,0 +1,14 @@
+name: Check YouTube sign-in
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/publish.py --check
+        env:
+          YT_CLIENT_ID: 951601202481-uk5g019mrt2d30ssc7aa323a1mgqbgok.apps.googleusercontent.com
+          YT_CLIENT_SECRET: ${{ secrets.YTPASS }}
+          YT_REFRESH_TOKEN: ${{ secrets.YTTOKEN }}
