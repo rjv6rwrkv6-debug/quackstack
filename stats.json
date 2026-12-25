@@ -25,6 +25,11 @@
    "at": "2026-12-25T20:33Z",
    "subscribers": 4,
    "channelViews": 21172
+  },
+  {
+   "at": "2026-12-25T20:33Z",
+   "subscribers": 5,
+   "channelViews": 21172
   }
  ],
  "videos": [
@@ -33,7 +38,7 @@
    "id": "tifANdVP0CY",
    "title": "Can One Solid Cast All Three Shadows? #Shorts",
    "ageHours": 116.3,
-   "views": 2435,
+   "views": 2434,
    "viewsPerHour": 20.9,
    "likes": 20,
    "comments": 0
@@ -163,8 +168,8 @@
    "id": "bKzBTQXdHPM",
    "title": "How Big Can One Hungry Duck Get?",
    "ageHours": 6.1,
-   "views": 894,
-   "viewsPerHour": 146.1,
+   "views": 913,
+   "viewsPerHour": 149.0,
    "likes": 4,
    "comments": 0
   },
@@ -173,8 +178,8 @@
    "id": "PTrynAXBbh4",
    "title": "Every gold bounce DOUBLES the balls… until it breaks",
    "ageHours": 17.2,
-   "views": 830,
-   "viewsPerHour": 48.3,
+   "views": 829,
+   "viewsPerHour": 48.2,
    "likes": 2,
    "comments": 1
   },
@@ -219,6 +224,16 @@
    "comments": 0
   },
   {
+   "name": "0002b-real-or-fake",
+   "id": "cMTbSjlIWqc",
+   "title": "Two of These Shadows Are Fake. The Third One Is a Problem.",
+   "ageHours": 0.1,
+   "views": 16,
+   "viewsPerHour": 16.0,
+   "likes": 1,
+   "comments": 0
+  },
+  {
    "name": null,
    "id": "mNNtb69wi2E",
    "title": "The Puck Went Through the Wall. So Did the Goalie. #Shorts",
@@ -226,16 +241,6 @@
    "views": 15,
    "viewsPerHour": 0.2,
    "likes": 1,
-   "comments": 0
-  },
-  {
-   "name": "0002b-real-or-fake",
-   "id": "cMTbSjlIWqc",
-   "title": "Two of These Shadows Are Fake. The Third One Is a Problem.",
-   "ageHours": 0.1,
-   "views": 12,
-   "viewsPerHour": 12.0,
-   "likes": 0,
    "comments": 0
   },
   {
@@ -312,7 +317,7 @@
    "name": null,
    "id": "oyhK9Ma-qZ8",
    "title": "This Snowman Sneezed His Nose Off on Purpose #Shorts",
-   "ageHours": 93.5,
+   "ageHours": 93.6,
    "views": 6,
    "viewsPerHour": 0.1,
    "likes": 0,
@@ -424,6 +429,16 @@
    "title": "Three Bots, Two Collisions. Who Gets Out Last? #Shorts",
    "ageHours": 97.2,
    "views": 4,
+   "viewsPerHour": 0.0,
+   "likes": 0,
+   "comments": 0
+  },
+  {
+   "name": "0003-becomes-what-he-eats",
+   "id": "n9csGA7KEoE",
+   "title": "This Duck Turns Into Whatever He Eats",
+   "ageHours": 0.0,
+   "views": 0,
    "viewsPerHour": 0.0,
    "likes": 0,
    "comments": 0
