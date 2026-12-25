@@ -7,6 +7,13 @@ Goal: the most views per video, and an early answer on whether this channel can 
 - Weak even with distribution: the coffee chart (212), the helicopter (179). Early days; small numbers are noisy.
 - **Already published, so do not remake:** paper folding, marble or duck doubling, coffee production, World Cup titles, square wheel, dominoes on 62 squares, 16 lights, painted cubes. Read every title in `stats.json` first.
 
+## Look (raised on 25 Dec 2026)
+- `queue/0002-hungry-duck/` is the new minimum for any film with a character. Build those with `tools/toon/` (read its README). Flat 2D like 0001 is only for puzzles and data.
+- The yellow duck is the channel's own mascot: same design in every film, new situation, new rule and new ending each time. Do not repeat the eat-and-grow idea unless `stats.json` shows it won, and then change the rule.
+- Never use or imitate existing characters (games, films, brands), however well they do for others: channels lose everything to copyright strikes.
+- Humour for a general audience: dry, surprising, a little absurd. No preschool look, no nursery music.
+- To hold a video back, put `"notBefore": "2026-12-31T13:30:00Z"` in `meta.json`.
+
 ## Steps
 1. `git pull`. Read `stats.json` and `posted.json`, and list `queue/`. If 4 or more folders are not in `posted.json`, stop.
 2. If the last entry in `posted.json` is not `sent`, or the latest action run failed, report it first.
@@ -26,7 +33,7 @@ Goal: the most views per video, and an early answer on whether this channel can 
 7. Data videos: real published figures only, checked against the source, with the source named on screen and in the description.
 8. A recolour or a light variation of an old video does not count as new: YouTube refuses to monetise template content.
 9. Preview a contact sheet and look at it, then render once. Check the finished file with ffprobe and stills over the whole length, the first and last frames included. If it is not better than our median video, do not publish it: fix it or make another.
-10. Save `queue/NNNN-name/` (next number) with `video.mp4` (aim for under 5 MB: the repository keeps every file forever), `meta.json` (English title of 100 characters or fewer, description, categoryId) and the source code. `queue/0001-gold-bounce/` shows the file layout and code.
+10. Save `queue/NNNN-name/` (next number) with `video.mp4` (aim for under 15 MB: the repository keeps every file forever), `meta.json` (English title of 100 characters or fewer, description, categoryId) and the source code. `queue/0001-gold-bounce/` shows the file layout and code.
 11. Commit and push to `main`. Do not touch `posted.json`, `stats.json`, the workflows or old videos. Do not spend money.
 
 Do not reuse: miniature house building, GravitySelfie.

@@ -111,6 +111,10 @@ def main():
         sys.exit(f"Stopped: the last post is '{log[-1]['status']}' ({log[-1].get('error')}). Check the channel before posting more.")
     done = {e['name'] for e in log}
     todo = [d for d in sorted((ROOT / 'queue').iterdir()) if (d / 'video.mp4').exists() and d.name not in done]
+    def ready(d):                          # optional hold: "notBefore" in meta.json, UTC
+        t = json.loads((d / 'meta.json').read_text()).get('notBefore')
+        return not t or dt.datetime.fromisoformat(t.replace('Z', '+00:00')) <= dt.datetime.now(dt.timezone.utc)
+    todo = [d for d in todo if ready(d)]
     if not todo:
         print('Queue is empty: nothing to post.'); return
     d = todo[0]; m = json.loads((d / 'meta.json').read_text())

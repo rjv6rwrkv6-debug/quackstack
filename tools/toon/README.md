@@ -1,0 +1,14 @@
+# toon: the cartoon 3D renderer
+Software rendering in C (cel shading, ink outlines, shadows, endless zoom from a garden to the globe). No GPU, no AI footage.
+
+- `rast.c`: renderer, ground, sky and globe. `scene.py` compiles it by itself.
+- `meshes.py`: every model, built from formulas (`mc` for soft shapes from distance functions, `box`, `lathe`, `sphere`, `flat`, `join`, `move`). Add new models to `M`.
+- `scene.py`: `start(w,h)`, `I(mesh, matrix, color, shade, line, flags)`, `duck(pose)` (the channel mascot, posed with `P0` keys), `world(S, ...)` (scenery for a viewer S times duck size), `cam_frame(...)`, `render(frame, instances)`.
+- Full film to copy from: `queue/0002-hungry-duck/` (`anim.py` timeline, camera, effects, counter; `snd.py` sound locked to the action; `prev.py` quick preview of every frame).
+
+    python3 anim.py sheet out.png 0 1.5 3        # stills at these seconds
+    python3 prev.py                              # all frames at 540x960, about 80 s
+    python3 anim.py seg 0 232 s0.mp4             # final frames at 1080x1920; run two halves in parallel, about 4 min in all
+
+What makes it look good: squash and stretch on every action, anticipation before it, the camera pulled in and out with it, blur on the world but never on the character, shade colors that shift hue instead of going gray, ink that is dark brown and not black, 3 to 4 seconds at most per idea.
+Sound: measure the rms of each part. Noise (slurps, whooshes) should sit about 6 dB under the character and the music.
