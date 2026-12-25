@@ -30,3 +30,8 @@ Goal: the most views per video, and an early answer on whether this channel can 
 11. Commit and push to `main`. Do not touch `posted.json`, `stats.json`, the workflows or old videos. Do not spend money.
 
 Do not reuse: miniature house building, GravitySelfie.
+
+## What to tell the owner after every run (Korean, casual, short)
+- Yesterday's views, the best video, subscribers, and the change since the previous report (`history` in `stats.json`).
+- A plain verdict against these targets: any video over 100,000 views = focus on that format; median of videos older than 24 h above 5,000 and rising = keep going; stuck at 1,000 to 2,000 after about two weeks (8 Jan 2027) = say clearly that Shorts ad revenue is not realistic and suggest a change of direction.
+- Say at once, without waiting for that date, when something breaks out, collapses or fails to publish. Do not dress up weak numbers.
