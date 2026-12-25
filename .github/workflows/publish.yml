@@ -19,9 +19,9 @@ jobs:
       - name: Publish
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_CLIENT_ID: 951601202481-uk5g019mrt2d30ssc7aa323a1mgqbgok.apps.googleusercontent.com   # public identifier, not a secret
+          YT_CLIENT_SECRET: ${{ secrets.YTPASS }}
+          YT_REFRESH_TOKEN: ${{ secrets.YTTOKEN }}
         run: python3 tools/publish.py
       - name: Save the record
         if: always()
