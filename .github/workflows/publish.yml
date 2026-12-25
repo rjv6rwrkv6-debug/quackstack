@@ -1,7 +1,7 @@
 name: Publish next Short
 on:
   schedule:
-    - cron: '43 1,5,9,13,17,21 * * *'   # every 4 hours
+    - cron: '43 5,13,21 * * *'   # 14:43, 22:43, 06:43 KST; see PRODUCTION.md before adding slots
   workflow_dispatch:
 permissions:
   contents: write

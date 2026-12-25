@@ -1,13 +1,32 @@
 # How to make the next Short
-Goal: original, code-rendered Shorts, each in a different format, added to `queue/`. The GitHub action publishes; production never does.
+Goal: the most views per video, and an early answer on whether this channel can be monetised. One excellent, original, code-rendered Short per run, added to `queue/`. The GitHub action publishes; production never does.
 
-1. `git pull`. Read `posted.json` and list `queue/`. If 8 or more folders are not in `posted.json`, stop.
+## What our own numbers say (25 Dec 2026, 38 videos)
+- With hourly posting, the first 3 to 5 videos of a day got about 950 to 2,400 views each. Nearly everything after that got under 10. So: **3 a day, 8 hours apart.** Do not add slots unless `stats.json` shows that all three keep getting distribution.
+- Best so far: a visual puzzle with a question (one solid, three shadows: 2,433), character surprises with a twist (rabbit magic, missed jumps, the ref who banned circles, the duck and the claw: 1,400 to 2,300).
+- Weak even with distribution: the coffee chart (212), the helicopter (179). Early days; small numbers are noisy.
+- **Already published, so do not remake:** paper folding, marble or duck doubling, coffee production, World Cup titles, square wheel, dominoes on 62 squares, 16 lights, painted cubes. Read every title in `stats.json` first.
+
+## Steps
+1. `git pull`. Read `stats.json` and `posted.json`, and list `queue/`. If 4 or more folders are not in `posted.json`, stop.
 2. If the last entry in `posted.json` is not `sent`, or the latest action run failed, report it first.
-3. Pick a format different from the last 5. A recolour of an old video does not count as new: YouTube refuses to monetise template content. Ideas: folding paper to the Moon, size comparisons, double pendulums, marble race, coffee production by country over the years, World Cup winners by year, sorting or domino simulations.
-4. Quality bar: 1080x1920, 30 fps, 12-35 s, hook inside 1-2 s, understandable on mute, natural motion, clean layout, seamless loop or a twist. Keep text out of the bottom 20% and the right edge.
-5. No AI-generated footage, no copied footage or music, no logos, no real people's likeness. Synthesise the sound.
-6. Data videos: use real published figures only, checked against the source, with the source named on screen and in the description. If the data cannot be verified, choose another idea.
-7. Preview a contact sheet and look at it, then render once. Check the finished file with ffprobe and stills over the whole length, the last frame included.
-8. Save `queue/NNNN-name/` (next number) with `video.mp4` (aim for under 5 MB: the repository keeps every file forever), `meta.json` (English title of 100 characters or fewer, description, categoryId) and the source code. `queue/0001-gold-bounce/` is the reference for code and tone.
-9. Commit and push to `main`. Do not touch `posted.json`, the workflow or old videos. Do not spend money.
+3. Choose the format from the data. Compare videos of similar age, and only those older than 24 h.
+   - About two runs in three: a new idea in the style of the current best performers (same kind of tension, different subject, rule and ending).
+   - About one run in three: a new format.
+   - Drop a format after two videos under half the channel median. Never repeat the format of the last video.
+4. Write down before coding: the question in the viewer's head at second 1, why they stay to the end, and why they rewatch. If any answer is weak, choose another idea.
+5. Build to these rules:
+   - 1080x1920, 30 fps, 13 to 30 s. The tension is visible in the FIRST FRAME: no intro, no title card, no empty scene.
+   - Something changes every 1 to 2 s, the stakes grow, and the payoff is in the last 20%.
+   - The last frame flows into the first one. An outcome viewers can guess or argue about is a plus.
+   - Understandable on mute, in any language: at most 5 words on screen. Large, bright subject on a clean background. Text stays out of the bottom 20% and the right edge.
+   - Sound synthesised in sync with the action.
+   - Title: a short question or an open loop, true to the video. Vary the wording between videos.
+6. No AI-generated footage, no copied footage, characters or music, no logos, no real people's likeness, no engagement bait. Look at what works elsewhere for its structure; never copy it.
+7. Data videos: real published figures only, checked against the source, with the source named on screen and in the description.
+8. A recolour or a light variation of an old video does not count as new: YouTube refuses to monetise template content.
+9. Preview a contact sheet and look at it, then render once. Check the finished file with ffprobe and stills over the whole length, the first and last frames included. If it is not better than our median video, do not publish it: fix it or make another.
+10. Save `queue/NNNN-name/` (next number) with `video.mp4` (aim for under 5 MB: the repository keeps every file forever), `meta.json` (English title of 100 characters or fewer, description, categoryId) and the source code. `queue/0001-gold-bounce/` shows the file layout and code.
+11. Commit and push to `main`. Do not touch `posted.json`, `stats.json`, the workflows or old videos. Do not spend money.
+
 Do not reuse: miniature house building, GravitySelfie.
