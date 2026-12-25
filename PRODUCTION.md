@@ -7,6 +7,13 @@ Goal: the most views per video, and an early answer on whether this channel can 
 - Weak even with distribution: the coffee chart (212), the helicopter (179). Early days; small numbers are noisy.
 - **Already published, so do not remake:** paper folding, marble or duck doubling, coffee production, World Cup titles, square wheel, dominoes on 62 squares, 16 lights, painted cubes. Read every title in `stats.json` first.
 
+## What the owner asked for (26 Dec 2026): read this before choosing an idea
+- He found 0002b, 0003 and 0004 weak: not eye-catching, too slow, too cheap. **The new minimum is `queue/0005-do-not-press/` for a character film and `queue/0006-random-colors/` for a simulation.** If a film is not clearly at that level, do not queue it.
+- He wants films that make people curious or make them say "huh?!" at first sight, developed from the first film (0001, balls doubling): one simple visible rule, growing chaos, then an outcome nobody expects. Prefer real simulations with an impossible-looking result (0006: balls that settle into a picture). Every film needs its own rule and its own surprise: do not just swap the picture in 0006.
+- Pace: something new every 1 to 2 s, the subject fills the frame, no empty background, the joke or trick is clear without sound. A key image the viewer must recognise has to be readable at phone size.
+- Check motion as well as stills (strips at 10 fps round every fast part) and look for parts that cut into each other.
+- He trusts the maker: publish and tidy without asking him to confirm. Videos can be taken off the page with the `Hide videos` action (`tools/tidy.py`), which makes them private and never deletes. Do not hide a video younger than 72 h.
+
 ## Look (raised on 25 Dec 2026)
 - `queue/0002-hungry-duck/` is the new minimum for any film with a character. Build those with `tools/toon/` (read its README). Flat 2D like 0001 is only for puzzles and data.
 - The yellow duck is the channel's own mascot: same design in every film, new situation, new rule and new ending each time. Do not repeat the eat-and-grow idea unless `stats.json` shows it won, and then change the rule.

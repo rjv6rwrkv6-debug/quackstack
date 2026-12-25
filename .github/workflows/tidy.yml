@@ -1,0 +1,26 @@
+name: Hide videos
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: Video ids to make private, comma separated
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  hide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - env:
+          TIDY_IDS: ${{ inputs.ids }}
+          YT_CLIENT_ID: 951601202481-uk5g019mrt2d30ssc7aa323a1mgqbgok.apps.googleusercontent.com
+          YT_CLIENT_SECRET: ${{ secrets.YTPASS }}
+          YT_REFRESH_TOKEN: ${{ secrets.YTTOKEN }}
+        run: python3 tools/tidy.py
