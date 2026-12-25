@@ -22,3 +22,9 @@ if 'find' in sys.argv:
         for m in json.loads(get('https://huggingface.co/api/models?' + urllib.parse.urlencode({'search': q, 'limit': 20, 'full': 'true'}))):
             f = [s['rfilename'] for s in m.get('siblings', []) if s['rfilename'].endswith(('.onnx', '.zip', '.pkl', '.pth'))]
             print(m['id'], (m.get('cardData') or {}).get('license'), m.get('downloads'), f[:14])
+if 'rife' in sys.argv:
+    for r, f in (('yuvraj108c/rife-onnx', 'rife49_ensemble_True_scale_1_sim.onnx'), ('t9749/rife-4.25-lite-onnx', 'rife_v425lite.onnx')):
+        m = json.loads(get('https://huggingface.co/api/models/' + r)); b = get('https://huggingface.co/%s/resolve/main/%s' % (r, f)); print(r, m.get('tags'), len(b), 'bytes')
+        subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', 'onnx']); import onnx
+        g = onnx.load_model_from_string(b); print(' in', [(i.name, [d.dim_value or d.dim_param for d in i.type.tensor_type.shape.dim], i.type.tensor_type.elem_type) for i in g.graph.input], 'out', [(o.name, [d.dim_value or d.dim_param for d in o.type.tensor_type.shape.dim]) for o in g.graph.output], 'opset', g.opset_import[0].version, 'nodes', len(g.graph.node))
+        if len(b) < 25e6: (out / f).write_bytes(b)
