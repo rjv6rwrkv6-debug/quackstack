@@ -12,7 +12,7 @@ Goal: the most views per video, and an early answer on whether this channel can 
 - He wants films that make people curious or make them say "huh?!" at first sight, developed from the first film (0001, balls doubling): one simple visible rule, growing chaos, then an outcome nobody expects. Prefer real simulations with an impossible-looking result (0006: balls that settle into a picture). Every film needs its own rule and its own surprise: do not just swap the picture in 0006.
 - Pace: something new every 1 to 2 s, the subject fills the frame, no empty background, the joke or trick is clear without sound. A key image the viewer must recognise has to be readable at phone size.
 - Check motion as well as stills (strips at 10 fps round every fast part) and look for parts that cut into each other.
-- He trusts the maker: publish and tidy without asking him to confirm. Videos can be taken off the page with the `Hide videos` action (`tools/tidy.py`), which makes them private and never deletes. Do not hide a video younger than 72 h.
+- He trusts the maker: publish and tidy without asking him to confirm. Videos can be taken off the page with the `Hide videos` action (`tools/tidy.py`), which makes them private and never deletes. Do not hide a video younger than 72 h. **Not working yet (26 Dec 2026):** the YouTube key may upload and read but not change videos (403, insufficient scopes). Do not run the action again until the owner says he has made a key with the `youtube` scope.
 
 ## Look (raised on 25 Dec 2026)
 - `queue/0002-hungry-duck/` is the new minimum for any film with a character. Build those with `tools/toon/` (read its README). Flat 2D like 0001 is only for puzzles and data.
