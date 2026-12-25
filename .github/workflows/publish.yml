@@ -23,11 +23,20 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YTPASS }}
           YT_REFRESH_TOKEN: ${{ secrets.YTTOKEN }}
         run: python3 tools/publish.py
+      - name: Record view counts
+        if: always()
+        continue-on-error: true
+        env:
+          YT_CLIENT_ID: 951601202481-uk5g019mrt2d30ssc7aa323a1mgqbgok.apps.googleusercontent.com
+          YT_CLIENT_SECRET: ${{ secrets.YTPASS }}
+          YT_REFRESH_TOKEN: ${{ secrets.YTTOKEN }}
+        run: python3 tools/stats.py
       - name: Save the record
         if: always()
         run: |
-          git diff --quiet posted.json && exit 0
+          git add posted.json; [ -f stats.json ] && git add stats.json
+          git diff --cached --quiet && exit 0
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add posted.json && git commit -m "Record post"
+          git commit -m "Record post and views"
           for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep 5; done; exit 1
