@@ -1,0 +1,19 @@
+{
+ "space": "Lightricks/LTX-2.5",
+ "api": "/run",
+ "files": [
+  "image_path"
+ ],
+ "inputs": {
+  "prompt": "2D anime cartoon, bold ink outlines, bright cel shading. The big yellow duck looks down at the little cream house with the red roof, opens its orange beak very wide and sucks in a huge breath. Swirling wind streaks rush into its mouth, leaves and fence pieces fly in, the house rattles, lifts off the grass, stretches like rubber and is slurped whole into the beak. The beak snaps shut, its cheeks puff up round and it gulps happily. Smooth, snappy, bouncy animation, squash and stretch, steady camera. Sound: rushing wind, rattling, a rubbery stretch, a loud cartoon gulp and a small happy quack.",
+  "image_path": "ai/in/duck_house.png",
+  "height": 1472,
+  "width": 832,
+  "duration_s": 3.0,
+  "seed": 7,
+  "decoder": "conv",
+  "auto_len": false,
+  "randomize_seed": false,
+  "do_enhance": false
+ }
+}
