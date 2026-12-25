@@ -9,9 +9,10 @@
 #define SM 2048
 typedef struct{int nv,nt;float*p,*n,*o;float*c;int*t;}Mesh;
 typedef struct{int mesh,flags;float m[12];float col[3],shade[3];float line,emis,spec,rim;float d[8];}Inst;
-enum{CAST=1,NOINK=2,FLAT=4,NOFOG=8,DEFORM=16,NOSHADOW=32,HERO=64,GLOBE=128};
+enum{CAST=1,NOINK=2,FLAT=4,NOFOG=8,DEFORM=16,NOSHADOW=32,HERO=64,GLOBE=128,SPOT=256};
 typedef struct{float cam[3],r[3],u[3],f[3];float focal,cx,cy;float L[3];
-  double S;float space;float R;float cloudT;float fogc[3];float ext;float blob[4];float t;float dark;}Frame;
+  double S;float space;float R;float cloudT;float fogc[3];float ext;float blob[4];float t;float dark;
+  float lp[4],ax[3],spot[3];}Frame; // lp: point light position, lp[3]=1 turns it on (L is then only a fill direction); ax: beam axis; spot: tan of inner and outer edge of the beam (SPOT things only), tan covered by the shadow map
 static Mesh ms[256];
 static float *zb;static uint16_t*ib;static int16_t*nb;static uint8_t*cb;static float*sm;
 static int GW=MW,GH=MH;
@@ -69,11 +70,17 @@ static void tris(const float*a,const float*b,const float*c){ // shadow map, near
   for(int y=y0;y<=y1;y++)for(int x=x0;x<=x1;x++){float px=x+.5f,py=y+.5f;
     float w0=((b[1]-c[1])*(px-c[0])+(c[0]-b[0])*(py-c[1]))*inv,w1=((c[1]-a[1])*(px-c[0])+(a[0]-c[0])*(py-c[1]))*inv,w2=1-w0-w1;if(w0<0||w1<0||w2<0)continue;
     float z=w0*a[2]+w1*b[2]+w2*c[2];if(z<sm[y*SM+x])sm[y*SM+x]=z;}}
-static float lr[3],lu[3],ld[3],lsc;
-static inline float shad(const float*P,float bias){float q[3]={P[0],P[1],P[2]};float x=dot3(q,lr)*lsc+SM/2,y=dot3(q,lu)*lsc+SM/2,z=dot3(q,ld)-bias;
+static float lr[3],lu[3],ld[3],lsc;static const float*PL;static float spx,spy;
+static inline void lproj(const float*P,float bias,float*o){float q[3]={P[0]-PL[0],P[1]-PL[1],P[2]-PL[2]};float z=dot3(q,ld);if(z<.05f){o[0]=o[1]=-1e4f;o[2]=0;return;}o[0]=dot3(q,lr)/z*lsc+SM/2;o[1]=dot3(q,lu)/z*lsc+SM/2;o[2]=-1/fmaxf(z-bias,.01f);}
+static inline float shad(const float*P,float bias){float q[3]={P[0],P[1],P[2]};float x,y,z;if(PL){float o[3];lproj(P,bias*3,o);x=o[0];y=o[1];z=o[2];}else{x=dot3(q,lr)*lsc+SM/2;y=dot3(q,lu)*lsc+SM/2;z=dot3(q,ld)-bias;}
   if(x<2||y<2||x>SM-3||y>SM-3)return 1;int ix=x-.5f,iy=y-.5f;float fx=x-.5f-ix,fy=y-.5f-iy;float s=0;
   float g[3]={1-fx,1,fx},h[3]={1-fy,1,fy};
   for(int j=0;j<3;j++)for(int i=0;i<3;i++)s+=g[i]*h[j]*(z<=sm[(iy+j)*SM+ix+i]);return s*.25f;}
+static float shadsoft(const float*P){ // soft edge for a point light shadow on walls and floors: 5x5 taps, tent weights
+  float o[3],s=0,w=0;lproj(P,.02f,o);
+  for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){float x=o[0]+i*1.1f,y=o[1]+j*1.1f,g=(3-abs(i))*(3-abs(j));w+=g;if(x<2||y<2||x>SM-3||y>SM-3){s+=g;continue;}int ix=x-.5f,iy=y-.5f;float fx=x-.5f-ix,fy=y-.5f-iy;const float*q=&sm[iy*SM+ix];
+    s+=g*((1-fy)*((1-fx)*(o[2]<=q[0])+fx*(o[2]<=q[1]))+fy*((1-fx)*(o[2]<=q[SM])+fx*(o[2]<=q[SM+1])));}
+  return s/w;}
 // --- background ---
 static float hR,hm,L10;static const Frame*F;static float dip,camR;
 static void m3(float*c,const float*b,float t){for(int k=0;k<3;k++)c[k]+=(b[k]-c[k])*t;}
@@ -130,8 +137,8 @@ void render(const Frame*fr,const Inst*in,int n,uint8_t*out,uint8_t*hero){
   camR=sqrtf(fr->cam[0]*fr->cam[0]+(fr->cam[1]+hR)*(fr->cam[1]+hR)+fr->cam[2]*fr->cam[2]);dip=camR>hR?acosf(cl(hR/camR,-1,1)):0;if(hR>1e5f)dip=sqrtf(2*fmaxf(fr->cam[1],0)/hR);
   memset(zb,0,4*NS);memset(ib,0,2*NS);
   // light basis
-  for(int k=0;k<3;k++)ld[k]=-fr->L[k];float up[3]={0,1,0};lr[0]=ld[1]*up[2]-ld[2]*up[1];lr[1]=ld[2]*up[0]-ld[0]*up[2];lr[2]=ld[0]*up[1]-ld[1]*up[0];nrm(lr);
-  lu[0]=lr[1]*ld[2]-lr[2]*ld[1];lu[1]=lr[2]*ld[0]-lr[0]*ld[2];lu[2]=lr[0]*ld[1]-lr[1]*ld[0];lsc=SM/(2*fr->ext);for(long i=0;i<(long)SM*SM;i++)sm[i]=1e9f;
+  PL=fr->lp[3]>0?fr->lp:0;for(int k=0;k<3;k++)ld[k]=PL?fr->ax[k]:-fr->L[k];float up[3]={0,1,0};lr[0]=ld[1]*up[2]-ld[2]*up[1];lr[1]=ld[2]*up[0]-ld[0]*up[2];lr[2]=ld[0]*up[1]-ld[1]*up[0];nrm(lr);
+  lu[0]=lr[1]*ld[2]-lr[2]*ld[1];lu[1]=lr[2]*ld[0]-lr[0]*ld[2];lu[2]=lr[0]*ld[1]-lr[1]*ld[0];lsc=SM/(2*(PL?fr->spot[2]:fr->ext));for(long i=0;i<(long)SM*SM;i++)sm[i]=1e9f;
   for(int q=0;q<n;q++){const Inst*I=&in[q];const Mesh*M=&ms[I->mesh];const float*m=I->m;if(M->nv>vbn){vbn=M->nv+1000;vb=realloc(vb,sizeof(V)*vbn);}
     // cofactor matrix for normals
     float A[9]={m[5]*m[10]-m[6]*m[9],m[6]*m[8]-m[4]*m[10],m[4]*m[9]-m[5]*m[8],m[2]*m[9]-m[1]*m[10],m[0]*m[10]-m[2]*m[8],m[1]*m[8]-m[0]*m[9],m[1]*m[6]-m[2]*m[5],m[2]*m[4]-m[0]*m[6],m[0]*m[5]-m[1]*m[4]};
@@ -144,7 +151,7 @@ void render(const Frame*fr,const Inst*in,int n,uint8_t*out,uint8_t*hero){
       float P[3],N[3],O[3];for(int k=0;k<3;k++){P[k]=m[k*4]*p[0]+m[k*4+1]*p[1]+m[k*4+2]*p[2]+m[k*4+3];N[k]=A[k*3]*nn[0]+A[k*3+1]*nn[1]+A[k*3+2]*nn[2];O[k]=A[k*3]*oo[0]+A[k*3+1]*oo[1]+A[k*3+2]*oo[2];}nrm(N);nrm(O);
       memcpy(&wo[i*6],P,12);memcpy(&wo[i*6+3],O,12);V*v=&vb[i];float Q[3]={P[0]-fr->cam[0],P[1]-fr->cam[1],P[2]-fr->cam[2]};float z=dot3(Q,fr->f);if(z<1e-3f){v->iz=-1;anyn=1;continue;}alln=0;
       v->iz=1/z;v->x=cx+foc*dot3(Q,fr->r)*v->iz;v->y=cy-foc*dot3(Q,fr->u)*v->iz;for(int k=0;k<3;k++){v->n[k]=N[k];v->c[k]=M->c[i*3+k]*I->col[k];}
-      if(I->flags&CAST){v->s[0]=dot3(P,lr)*lsc+SM/2;v->s[1]=dot3(P,lu)*lsc+SM/2;v->s[2]=dot3(P,ld);}}
+      if((I->flags&CAST)&&PL)lproj(P,0,v->s);else if(I->flags&CAST){v->s[0]=dot3(P,lr)*lsc+SM/2;v->s[1]=dot3(P,lu)*lsc+SM/2;v->s[2]=dot3(P,ld);}}
     if(alln)continue;
     if(I->flags&CAST)for(int i=0;i<M->nt;i++)tris(vb[M->t[i*3]].s,vb[M->t[i*3+1]].s,vb[M->t[i*3+2]].s);
     uint16_t id=q+1;
@@ -185,11 +192,13 @@ void render(const Frame*fr,const Inst*in,int n,uint8_t*out,uint8_t*hero){
           if(I->flags&FLAT){memcpy(c,al,12);}
           else if(I->flags&GLOBE){float g[3];planet(N,g);float lit=ss(-.12f,.16f,dot3(N,fr->L)),dk[3]={.20f,.22f,.42f};float cv=fabsf(dot3(N,dn));for(int q=0;q<3;q++)c[q]=g[q]*(dk[q]+(1-dk[q])*lit);
             float rim=powf(1-cv,3.5f)*.75f*ss(-.2f,.5f,dot3(N,fr->L));float A[3]={150,214,255};m3(c,A,rim);}
-          else{float nl=dot3(N,fr->L);float sh=1;if(!(I->flags&NOSHADOW)&&nl>-.1f){float Pb[3]={P[0]+N[0]*.018f,P[1]+N[1]*.018f,P[2]+N[2]*.018f};sh=shad(Pb,.006f);}
+          else{float Lv[3]={fr->L[0],fr->L[1],fr->L[2]};if(PL){float a[3]={PL[0]-P[0],PL[1]-P[1],PL[2]-P[2]};nrm(a);float w=(I->flags&SPOT)?0:.8f;for(int q=0;q<3;q++)Lv[q]=a[q]+Lv[q]*w;nrm(Lv);}
+            float nl=dot3(N,Lv);float sh=1;if(!(I->flags&NOSHADOW)&&nl>-.1f){float Pb[3]={P[0]+N[0]*.018f,P[1]+N[1]*.018f,P[2]+N[2]*.018f};sh=PL&&(I->flags&SPOT)?shadsoft(Pb):shad(Pb,.006f);}
+            if(PL&&(I->flags&SPOT)){float q[3]={P[0]-PL[0],P[1]-PL[1],P[2]-PL[2]};float z=dot3(q,ld),a=dot3(q,lr)/z,b=dot3(q,lu)/z;sh*=z>.05f?1-ss(fr->spot[0],fr->spot[1],sqrtf(a*a+b*b)):0;}
             float lit=ss(.02f,.11f,nl)*sh;float amb=.90f+.10f*N[1];
             for(int q=0;q<3;q++){float s=al[q]*I->shade[q]*amb;float l=al[q]*(1.0f+.05f*ss(.70f,.76f,nl));c[q]=mixf(s,l,lit);}
             float nv=cl(-dot3(N,dn),0,1);float rm=ss(.62f,.72f,1-nv)*I->rim*(.35f+.65f*lit)*ss(-.35f,.35f,N[1]+N[0]*-.4f);float rc[3]={255,252,236};m3(c,rc,cl(rm,0,1));
-            if(I->spec>0){float hv3[3]={fr->L[0]-dn[0],fr->L[1]-dn[1],fr->L[2]-dn[2]};nrm(hv3);float s=ss(.965f,.975f,dot3(N,hv3))*I->spec*sh;m3(c,rc,s);}
+            if(I->spec>0){float hv3[3]={Lv[0]-dn[0],Lv[1]-dn[1],Lv[2]-dn[2]};nrm(hv3);float s=ss(.965f,.975f,dot3(N,hv3))*I->spec*sh;m3(c,rc,s);}
             if(I->emis>0)m3(c,al,I->emis);
           }}
         if(!(I->flags&NOFOG)){float fo=fogf(z,fr->space);if(fo>0){float hd[3]={d[0]/ln,-sinf(dip)+.03f,d[2]/ln};nrm(hd);float sk[3];if(fo>.02f){sky(hd,sk);m3(c,sk,fo);}}}

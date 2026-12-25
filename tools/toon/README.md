@@ -12,3 +12,5 @@ Software rendering in C (cel shading, ink outlines, shadows, endless zoom from a
 
 What makes it look good: squash and stretch on every action, anticipation before it, the camera pulled in and out with it, blur on the world but never on the character, shade colors that shift hue instead of going gray, ink that is dark brown and not black, 3 to 4 seconds at most per idea.
 Sound: measure the rms of each part. Noise (slurps, whooshes) should sit about 6 dB under the character and the music.
+
+Point light and wall shadows (`queue/0005-real-or-fake/`): set `f.lp[:]=[x,y,z,1]`, `f.ax` (beam direction) and `f.spot` (tan of inner edge, outer edge, shadow map reach); give walls and floors the `SPOT` flag. Things near the lamp then cast truly magnified shadows. Off by default, so older films render as before.

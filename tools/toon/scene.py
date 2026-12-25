@@ -8,8 +8,8 @@ def _lib():
 from meshes import M,ID,rotx,roty,rotz,norm
 L=_lib()
 class Inst(ct.Structure): _fields_=[('mesh',ct.c_int),('flags',ct.c_int),('m',ct.c_float*12),('col',ct.c_float*3),('shade',ct.c_float*3),('line',ct.c_float),('emis',ct.c_float),('spec',ct.c_float),('rim',ct.c_float),('d',ct.c_float*8)]
-class Frame(ct.Structure): _fields_=[('cam',ct.c_float*3),('r',ct.c_float*3),('u',ct.c_float*3),('f',ct.c_float*3),('focal',ct.c_float),('cx',ct.c_float),('cy',ct.c_float),('L',ct.c_float*3),('S',ct.c_double),('space',ct.c_float),('R',ct.c_float),('cloudT',ct.c_float),('fogc',ct.c_float*3),('ext',ct.c_float),('blob',ct.c_float*4),('t',ct.c_float),('dark',ct.c_float)]
-CAST,NOINK,FLAT,NOFOG,DEFORM,NOSHADOW,HERO=1,2,4,8,16,32,64;GLOBE=128
+class Frame(ct.Structure): _fields_=[('cam',ct.c_float*3),('r',ct.c_float*3),('u',ct.c_float*3),('f',ct.c_float*3),('focal',ct.c_float),('cx',ct.c_float),('cy',ct.c_float),('L',ct.c_float*3),('S',ct.c_double),('space',ct.c_float),('R',ct.c_float),('cloudT',ct.c_float),('fogc',ct.c_float*3),('ext',ct.c_float),('blob',ct.c_float*4),('t',ct.c_float),('dark',ct.c_float),('lp',ct.c_float*4),('ax',ct.c_float*3),('spot',ct.c_float*3)]
+CAST,NOINK,FLAT,NOFOG,DEFORM,NOSHADOW,HERO=1,2,4,8,16,32,64;GLOBE=128;SPOT=256
 IT=np.dtype([('mesh','i4'),('flags','i4'),('m','f4',12),('col','f4',3),('shade','f4',3),('line','f4'),('emis','f4'),('spec','f4'),('rim','f4'),('d','f4',8)]); assert IT.itemsize==ct.sizeof(Inst)
 def start(w,h):
     global GW,GH; GW,GH=w,h; L.init(w,h)
