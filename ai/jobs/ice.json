@@ -1,0 +1,18 @@
+{
+ "space": "zerogpu-aoti/wan2-2-fp8da-aoti-faster",
+ "api": "/generate_video",
+ "files": [
+  "input_image"
+ ],
+ "inputs": {
+  "input_image": "ai/in/ice.png",
+  "prompt": "2D anime cartoon, bold ink outlines, bright cel shading. The yellow duck gulps down the big ice cube in one bite. Frost races across its body and the whole duck turns into shiny light blue ice, icicles hang from its beak and wings, snowflakes burst out, it shivers hard and then freezes completely solid like an ice statue with a shocked face. Fast, snappy, bouncy cartoon animation, squash and stretch, steady camera.",
+  "steps": 4,
+  "negative_prompt": "photorealistic, 3d render, live action, blurry, morphing, extra limbs, extra beak, deformed, text, subtitles, watermark, static, low quality",
+  "duration_seconds": 3.3,
+  "guidance_scale": 1,
+  "guidance_scale_2": 1,
+  "seed": 7,
+  "randomize_seed": false
+ }
+}

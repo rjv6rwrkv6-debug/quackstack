@@ -1,0 +1,18 @@
+{
+ "space": "zerogpu-aoti/wan2-2-fp8da-aoti-faster",
+ "api": "/generate_video",
+ "files": [
+  "input_image"
+ ],
+ "inputs": {
+  "input_image": "ai/in/balloon.png",
+  "prompt": "2D anime cartoon, bold ink outlines, bright cel shading. The yellow duck gulps down the pink balloon in one bite. Its body swells up rounder and rounder and turns into a giant shiny pink balloon duck with tiny wings and tiny feet, then it lifts off the ground and floats up into the blue sky, kicking its little feet in surprise. Fast, snappy, bouncy cartoon animation, squash and stretch, steady camera.",
+  "steps": 4,
+  "negative_prompt": "photorealistic, 3d render, live action, blurry, morphing, extra limbs, extra beak, deformed, text, subtitles, watermark, static, low quality",
+  "duration_seconds": 3.3,
+  "guidance_scale": 1,
+  "guidance_scale_2": 1,
+  "seed": 7,
+  "randomize_seed": false
+ }
+}

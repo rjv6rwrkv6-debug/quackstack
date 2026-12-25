@@ -1,0 +1,18 @@
+{
+ "space": "zerogpu-aoti/wan2-2-fp8da-aoti-faster",
+ "api": "/generate_video",
+ "files": [
+  "input_image"
+ ],
+ "inputs": {
+  "input_image": "ai/in/chili.png",
+  "prompt": "2D anime cartoon, bold ink outlines, bright cel shading. The yellow duck chomps down on the giant red chili pepper and swallows it whole in one gulp. Instantly its whole body flushes bright red from the belly up to the head, its eyes bulge, steam bursts from its head, then it throws its beak wide open and blasts a huge roaring jet of orange fire to the right across the lawn. Fast, snappy, bouncy cartoon animation, squash and stretch, steady camera.",
+  "steps": 4,
+  "negative_prompt": "photorealistic, 3d render, live action, blurry, morphing, extra limbs, extra beak, deformed, text, subtitles, watermark, static, low quality",
+  "duration_seconds": 3.3,
+  "guidance_scale": 1,
+  "guidance_scale_2": 1,
+  "seed": 7,
+  "randomize_seed": false
+ }
+}
