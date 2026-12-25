@@ -1,7 +1,7 @@
 name: Publish next Short
 on:
   schedule:
-    - cron: '43 21 * * *'   # 06:43 KST, late afternoon in the US
+    - cron: '43 1,5,9,13,17,21 * * *'   # every 4 hours
   workflow_dispatch:
 permissions:
   contents: write
@@ -19,6 +19,9 @@ jobs:
       - name: Publish
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: python3 tools/publish.py
       - name: Save the record
         if: always()

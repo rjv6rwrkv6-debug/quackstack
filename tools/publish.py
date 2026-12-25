@@ -1,6 +1,6 @@
-"""Publish the next video in queue/ to the QuackStack YouTube channel through Buffer.
+"""Publish the next video in queue/ to the QuackStack YouTube channel directly (YT_* secrets) or, without them, through Buffer.
 At most one per run. posted.json is the record that prevents double posting."""
-import base64, datetime as dt, json, os, pathlib, sys, time, urllib.error, urllib.request
+import base64, datetime as dt, json, os, pathlib, sys, time, urllib.error, urllib.parse, urllib.request
 ROOT = pathlib.Path(os.environ.get('QS_ROOT', pathlib.Path(__file__).resolve().parent.parent))
 API = os.environ.get('BUFFER_API', 'https://api.buffer.com')
 UP = os.environ.get('BUFFER_UPLOADS', 'https://uploads.buffer.com/uploads')
@@ -55,20 +55,56 @@ def refresh(e):
     if p.get('error'):
         e['error'] = p['error'].get('message')
 
+YT = {k: os.environ.get('YT_' + k.upper(), '').strip() for k in ('client_id', 'client_secret', 'refresh_token')}
+YT_CHANNEL = 'UCecSV0fgKgInuKwxYVqkFlw'
+GAPI = os.environ.get('GOOGLE_API', 'https://www.googleapis.com')
+GTOKEN = os.environ.get('GOOGLE_TOKEN', 'https://oauth2.googleapis.com/token')
+
+def call(url, data=None, headers=None, method=None, timeout=90):
+    try:
+        return urllib.request.urlopen(urllib.request.Request(url, data, {**UA, **(headers or {})}, method=method), timeout=timeout)
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f'YouTube HTTP {e.code}: {e.read().decode()[:600]}')
+
+def youtube(log, d, m):
+    tok = json.load(call(GTOKEN, urllib.parse.urlencode({**YT, 'grant_type': 'refresh_token'}).encode()))['access_token']
+    auth = {'Authorization': 'Bearer ' + tok}
+    mine = [c['id'] for c in json.load(call(GAPI + '/youtube/v3/channels?part=id&mine=true', headers=auth)).get('items', [])]
+    if mine != [YT_CHANNEL]:
+        sys.exit(f'The Google login is for channel {mine}, not QuackStack. Nothing was uploaded.')
+    data = (d / 'video.mp4').read_bytes()
+    body = {'snippet': {'title': m['title'], 'description': m['description'], 'categoryId': m.get('categoryId', '24'), 'defaultLanguage': 'en'},
+            'status': {'privacyStatus': 'public', 'selfDeclaredMadeForKids': False}}
+    loc = call(GAPI + '/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', json.dumps(body).encode(),
+        {**auth, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'video/mp4', 'X-Upload-Content-Length': str(len(data))}).headers['Location']
+    e = {'name': d.name, 'title': m['title'], 'via': 'youtube', 'status': 'uploading'}
+    log.append(e); save(log)               # an upload cut off here stops the queue instead of reposting
+    try:
+        v = json.load(call(loc, data, {**auth, 'Content-Type': 'video/mp4'}, 'PUT', 900))
+    except Exception as x:
+        e.update(status='error', error=str(x)[:400]); save(log); sys.exit(f'Upload failed: {x}')
+    e.update(status='sent', link='https://www.youtube.com/watch?v=' + v['id'], privacy=v['status']['privacyStatus'],
+             sentAt=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')); save(log)
+    print('Uploaded', e['link'], e['privacy'])
+    if e['privacy'] != 'public': sys.exit('YouTube did not make the video public.')
+
 def main():
-    if not KEY:
-        print('BUFFER_API_KEY is not set yet: nothing to do.'); return
+    direct = all(YT.values())
+    if not KEY and not direct:
+        print('No upload key is set yet: nothing to do.'); return
     log = json.loads(LOG.read_text())
-    if log and log[-1]['status'] not in ('sent', 'error'):
+    if log and log[-1]['status'] not in ('sent', 'error') and log[-1].get('postId'):
         refresh(log[-1]); save(log)
     if log and log[-1]['status'] != 'sent':
-        sys.exit(f"Stopped: the last post is '{log[-1]['status']}' ({log[-1].get('error')}). Check Buffer before posting more.")
+        sys.exit(f"Stopped: the last post is '{log[-1]['status']}' ({log[-1].get('error')}). Check the channel before posting more.")
     done = {e['name'] for e in log}
     todo = [d for d in sorted((ROOT / 'queue').iterdir()) if (d / 'video.mp4').exists() and d.name not in done]
     if not todo:
         print('Queue is empty: nothing to post.'); return
     d = todo[0]; m = json.loads((d / 'meta.json').read_text())
     assert 0 < len(m['title']) <= 100, 'title must be 1-100 characters'
+    if direct:
+        return youtube(log, d, m)
     org, ch = find_channel()
     due = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=3)
     if log and log[-1].get('sentAt'):      # Buffer Free: one Short per rolling 24 h
