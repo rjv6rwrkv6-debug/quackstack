@@ -66,12 +66,16 @@ def call(url, data=None, headers=None, method=None, timeout=90):
     except urllib.error.HTTPError as e:
         raise RuntimeError(f'YouTube HTTP {e.code}: {e.read().decode()[:600]}')
 
-def youtube(log, d, m):
+def login():
     tok = json.load(call(GTOKEN, urllib.parse.urlencode({**YT, 'grant_type': 'refresh_token'}).encode()))['access_token']
     auth = {'Authorization': 'Bearer ' + tok}
     mine = [c['id'] for c in json.load(call(GAPI + '/youtube/v3/channels?part=id&mine=true', headers=auth)).get('items', [])]
     if mine != [YT_CHANNEL]:
         sys.exit(f'The Google login is for channel {mine}, not QuackStack. Nothing was uploaded.')
+    return auth
+
+def youtube(log, d, m):
+    auth = login()
     data = (d / 'video.mp4').read_bytes()
     body = {'snippet': {'title': m['title'], 'description': m['description'], 'categoryId': m.get('categoryId', '24'), 'defaultLanguage': 'en'},
             'status': {'privacyStatus': 'public', 'selfDeclaredMadeForKids': False}}
@@ -90,6 +94,9 @@ def youtube(log, d, m):
 
 def main():
     direct = all(YT.values())
+    if '--check' in sys.argv:              # sign-in test only
+        print('Set:', {k: bool(v) for k, v in YT.items()})
+        login(); print('OK: signed in to QuackStack. Nothing uploaded.'); return
     if not KEY and not direct:
         print('No upload key is set yet: nothing to do.'); return
     log = json.loads(LOG.read_text())
