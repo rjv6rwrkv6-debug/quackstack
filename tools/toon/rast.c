@@ -9,7 +9,7 @@
 #define SM 2048
 typedef struct{int nv,nt;float*p,*n,*o;float*c;int*t;}Mesh;
 typedef struct{int mesh,flags;float m[12];float col[3],shade[3];float line,emis,spec,rim;float d[8];}Inst;
-enum{CAST=1,NOINK=2,FLAT=4,NOFOG=8,DEFORM=16,NOSHADOW=32,HERO=64,GLOBE=128,SPOT=256};
+enum{CAST=1,NOINK=2,FLAT=4,NOFOG=8,DEFORM=16,NOSHADOW=32,HERO=64,GLOBE=128,SPOT=256,SHONLY=512};
 typedef struct{float cam[3],r[3],u[3],f[3];float focal,cx,cy;float L[3];
   double S;float space;float R;float cloudT;float fogc[3];float ext;float blob[4];float t;float dark;
   float lp[4],ax[3],spot[3];}Frame; // lp: point light position, lp[3]=1 turns it on (L is then only a fill direction); ax: beam axis; spot: tan of inner and outer edge of the beam (SPOT things only), tan covered by the shadow map
@@ -154,6 +154,7 @@ void render(const Frame*fr,const Inst*in,int n,uint8_t*out,uint8_t*hero){
       if((I->flags&CAST)&&PL)lproj(P,0,v->s);else if(I->flags&CAST){v->s[0]=dot3(P,lr)*lsc+SM/2;v->s[1]=dot3(P,lu)*lsc+SM/2;v->s[2]=dot3(P,ld);}}
     if(alln)continue;
     if(I->flags&CAST)for(int i=0;i<M->nt;i++)tris(vb[M->t[i*3]].s,vb[M->t[i*3+1]].s,vb[M->t[i*3+2]].s);
+    if(I->flags&SHONLY)continue; // casts a shadow, is never drawn
     uint16_t id=q+1;
     for(int i=0;i<M->nt;i++){V*a=&vb[M->t[i*3]],*b=&vb[M->t[i*3+1]],*c=&vb[M->t[i*3+2]];if(a->iz<0||b->iz<0||c->iz<0)continue;tri(a,b,c,id,-sg);}
     if(!(I->flags&NOINK)&&I->line>0){float w=I->line*lw/foc;

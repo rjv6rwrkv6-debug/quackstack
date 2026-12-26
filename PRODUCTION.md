@@ -4,6 +4,7 @@ Goal: the most views per video, and an early answer on whether this channel can 
 ## What our own numbers say (25 Dec 2026, 38 videos)
 - With hourly posting, the first 3 to 5 videos of a day got about 950 to 2,400 views each. Nearly everything after that got under 10. So: **3 a day, 8 hours apart.** Do not add slots unless `stats.json` shows that all three keep getting distribution.
 - Best so far: a visual puzzle with a question (one solid, three shadows: 2,433), character surprises with a twist (rabbit magic, missed jumps, the ref who banned circles, the duck and the claw: 1,400 to 2,300).
+- **First breakout (26 Dec 2026): `0002b-real-or-fake`, 23,015 views in 18 hours, about ten times anything else.** What it has: a question the viewer can answer in the first second, one big readable shadow, a wrong first answer, then a reveal that changes the rule. `0009-wrong-sheep` tests that structure with a new rule (the shadow belongs to the neighbour), cast and place. If it also does well, make more guess-then-reveal films, each with its own rule. Do not remake the wall-shadow gag itself a third time.
 - Weak even with distribution: the coffee chart (212), the helicopter (179). Early days; small numbers are noisy.
 - **Already published, so do not remake:** paper folding, marble or duck doubling, coffee production, World Cup titles, square wheel, dominoes on 62 squares, 16 lights, painted cubes. Read every title in `stats.json` first.
 
