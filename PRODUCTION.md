@@ -16,7 +16,12 @@ Goal: the most views per video, and an early answer on whether this channel can 
 
 ## Look (raised on 25 Dec 2026)
 - `queue/0002-hungry-duck/` is the new minimum for any film with a character. Build those with `tools/toon/` (read its README). Flat 2D like 0001 is only for puzzles and data.
-- The yellow duck is the channel's own mascot: same design in every film, new situation, new rule and new ending each time. Do not repeat the eat-and-grow idea unless `stats.json` shows it won, and then change the rule.
+- **Vary the cast (owner, 26 Dec 2026: characters are fine, but only ducks is dull).** This replaces the old rule that the yellow duck is the mascot of every film.
+  - Every character film gets a different lead from the last three films in `queue/`. Design new original ones (animals, objects, machines, monsters, people) with their own shape, colour, way of moving and voice. Give each a new model in `meshes.py` style, never a recoloured duck.
+  - The duck is one of the cast: at most one film in five, never two in a row, and no cameo by default. 0002, 0002b, 0003, 0004, 0005 and 0007 all have him, so leave him out of the next five new films.
+  - The crocodile (0002b, 0005) is not the standard replacement either. Vary the place too: not always the garden with the houses.
+  - Puzzles and simulations need no character. Add one only if it makes the idea better.
+  - Do not repeat the eat-and-grow idea unless `stats.json` shows it won, and then change the rule.
 - Never use or imitate existing characters (games, films, brands), however well they do for others: channels lose everything to copyright strikes.
 - Humour for a general audience: dry, surprising, a little absurd. No preschool look, no nursery music.
 - **AI film, at most one a day.** `queue/0003-becomes-what-he-eats/` shows the level: our own drawings brought to life by a free AI model (read `tools/ai/README.md`). The run at about 20:17 Korean time makes it, if `ai/ledger.json` has room for 3 clips; if the clips come out badly or the service is down, make a normal film instead, at the level of 0002. The other two runs of the day make normal films (`tools/toon` or a puzzle). Say in the report which kind it was, and compare the two kinds: once five of each are older than 48 h, make more of the one with the higher median.
