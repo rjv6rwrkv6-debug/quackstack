@@ -55,6 +55,7 @@ def block(name,y0=.72,ns=150):
         if t is not None: O[t]=norm(e+np.array([0,.8,0]))
     jm=np.zeros(m,bool)
     for j in J: jm|=np.abs(ring[:,0]-j)<2*E   # no ink where the shaft of the arrow meets its head
+    if name=='mouse': a=np.abs(ring[:,0]);jm|=(a>.185)&(a<.26)   # nor down the inner side of the ears
     lev=np.linspace(0,1,7);WP=[];WN=[];WO=[];WK=[];WT=[];sc=np.array(side,float)
     for h in lev:
         p=ring.copy();p[:,1]*=1-h;WP.append(p);WN.append(nn);WO.append(norm(nn+np.array([0,.8 if h==0 else 0,0]))*(~jm)[:,None]);WK.append(np.tile(sc*(1.06-.16*h),(m,1)))

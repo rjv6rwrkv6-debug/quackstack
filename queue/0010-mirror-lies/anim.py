@@ -114,7 +114,7 @@ def curtain(t):   # 0 up, 1 down
 def cast(t):
     k,y,w=shape(t);sd=side(t);B=T(0,.14,0)@R(roty(ang(t)));H=HERO|f0|CAST
     ls=tuple(mix(1,x,sd) for x in(.70,.64,.88))
-    o=[I('lid_'+k,B@Sc(w,y,w),shade=ls,line=0 if k=='arrow' else 4.4,flags=H|NOSHADOW,rim=0),I('wal_'+k,B@Sc(w,y,w),shade=(.74,.68,.88),line=4.4,flags=H|NOSHADOW,rim=0),I('table',R(roty(ang(t))),shade=SH1,line=4,flags=H,rim=0)]
+    o=[I('lid_'+k,B@Sc(w,y,w),shade=ls,line=0 if k!='round' else 4.4,flags=H|NOSHADOW,rim=0),I('wal_'+k,B@Sc(w,y,w),shade=(.74,.68,.88),line=4.4,flags=H|NOSHADOW,rim=0),I('table',R(roty(ang(t))),shade=SH1,line=4,flags=H,rim=0)]
     for i in range(16): a=i/16*2*pi;o.append(I('bulb',R(roty(ang(t)))@T(1.445*math.cos(a),.05,1.445*math.sin(a))@Sc(.034),col=(1,.5,.62) if i%2 else (1,1,1),shade=SH1,line=1.6,flags=H,rim=0))
     o+=mouse(p_mouse(t))+puffs(t);fl=[I('floor',T(),shade=(.60,.52,.80),line=0,flags=f0|NOINK,rim=0)]
     o+=flip(o)+fl+flip(fl,(.80,.92,1.06))
