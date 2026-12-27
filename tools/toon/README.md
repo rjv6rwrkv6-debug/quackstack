@@ -16,3 +16,5 @@ Sound: measure the rms of each part. Noise (slurps, whooshes) should sit about 6
 Point light and wall shadows (`queue/0002b-real-or-fake/`): set `f.lp[:]=[x,y,z,1]`, `f.ax` (beam direction) and `f.spot` (tan of inner edge, outer edge, shadow map reach); give walls and floors the `SPOT` flag. Things near the lamp then cast truly magnified shadows. Off by default, so older films render as before.
 
 Shadow without its owner (`queue/0009-wrong-sheep/`): the `SHONLY` flag, together with `CAST`, puts a thing in the shadow map and never draws it. So a sheep can throw the shadow of a wolf, at any place and size.
+
+Mirrors (`queue/0010-mirror-lies/`): a mirror is a hole in the wall with a flipped copy of the scene behind it (`flip`). The floor has to stop at the wall, or the two floors flicker. `models.py` there also builds blocks with one outline from the front and another in the mirror, for any two outlines that share their x.
