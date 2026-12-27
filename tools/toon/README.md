@@ -18,3 +18,5 @@ Point light and wall shadows (`queue/0002b-real-or-fake/`): set `f.lp[:]=[x,y,z,
 Shadow without its owner (`queue/0009-wrong-sheep/`): the `SHONLY` flag, together with `CAST`, puts a thing in the shadow map and never draws it. So a sheep can throw the shadow of a wolf, at any place and size.
 
 Mirrors (`queue/0010-mirror-lies/`): a mirror is a hole in the wall with a flipped copy of the scene behind it (`flip`). The floor has to stop at the wall, or the two floors flicker. `models.py` there also builds blocks with one outline from the front and another in the mirror, for any two outlines that share their x.
+
+Endless zoom through nested characters (`queue/0011-whos-the-bait/`): every frame is rescaled round the camera's target, so the camera itself never moves and ink stays the same width from a 1-unit fish to a 240-unit scene. `view()` holds the pictures, `backdrop()` replaces the sky, and `tubemesh()` in its `models.py` makes smooth arms along any curve, rebuilt per frame.
