@@ -12,7 +12,7 @@ typedef struct{int mesh,flags;float m[12];float col[3],shade[3];float line,emis,
 enum{CAST=1,NOINK=2,FLAT=4,NOFOG=8,DEFORM=16,NOSHADOW=32,HERO=64,GLOBE=128,SPOT=256,SHONLY=512};
 typedef struct{float cam[3],r[3],u[3],f[3];float focal,cx,cy;float L[3];
   double S;float space;float R;float cloudT;float fogc[3];float ext;float blob[4];float t;float dark;
-  float lp[4],ax[3],spot[3];}Frame; // lp: point light position, lp[3]=1 turns it on (L is then only a fill direction); ax: beam axis; spot: tan of inner and outer edge of the beam (SPOT things only), tan covered by the shadow map
+  float lp[4],ax[3],spot[3];float sand,spin;}Frame; // lp: point light position, lp[3]=1 turns it on (L is then only a fill direction); ax: beam axis; spot: tan of inner and outer edge of the beam (SPOT things only), tan covered by the shadow map; sand 0..1: desert instead of grass; spin: turns the planet round the axis through the origin
 static Mesh ms[256];
 static float *zb;static uint16_t*ib;static int16_t*nb;static uint8_t*cb;static float*sm;
 static int GW=MW,GH=MH;
@@ -107,9 +107,10 @@ static void ground(const float*P,float dist,float cosv,float*c){
     float ln=(du<dv?du:dv);if(fp<1.2f){float dash=du<dv?(Z/7-floor(Z/7)):(X/7-floor(X/7));float l=(1-ss(.18f,.18f+aa,ln))*(dash<.55f)*w;float wc[3]={246,240,214};m3(m,wc,l*.8f);}}
   // rivers and lakes at landscape scale
   if(L10>2.9f&&L10<6.6f){float w=ss(3.0f,3.5f,L10);double lam=9000;float r=vn(X/lam+3.3,Z/lam+8.1)*.65f+vn(X/lam*2.7+1.3,Z/lam*2.7)*.35f;float e=fabsf(r-.5f);float g=1-ss(.010f,.022f,e);float wc[3]={96,176,226};m3(m,wc,g*w*ss(9000,2500,fp));}
+  if(F->sand>0){static const float A1[3]={236,188,120},A2[3]={246,210,146},A3[3]={253,229,176};for(int q=0;q<3;q++)t[q]=mixf(mixf(A1[q],A2[q],a),A3[q],b);m3(m,t,F->sand);}
   c[0]=m[0];c[1]=m[1];c[2]=m[2];}
 static void planet(const float*N,float*c){ // N: unit normal on the globe
-  float q[3]={N[0],N[1],N[2]};float a=fb3(q[0]*1.7f+4.2f,q[1]*1.7f+1.9f,q[2]*1.7f+7.3f,5);float land=a+.10f*ss(.80f,1.f,N[1]);
+  float q[3]={N[0],N[1],N[2]};if(F->spin!=0)roty(q,-F->spin);float a=fb3(q[0]*1.7f+4.2f,q[1]*1.7f+1.9f,q[2]*1.7f+7.3f,5);float land=a+.10f*ss(.80f,1.f,N[1]);
   static const float O1[3]={34,104,190},O2[3]={62,150,220},G1[3]={92,170,92},G2[3]={150,196,104},D1[3]={226,200,134},I1[3]={246,250,255};
   float m[3];for(int k=0;k<3;k++)m[k]=O1[k];m3(m,O2,ss(.44f,.515f,land));float ld=ss(.522f,.530f,land);float v=fb3(q[0]*4+9,q[1]*4,q[2]*4+3,3);
   float g[3];for(int k=0;k<3;k++)g[k]=mixf(G1[k],G2[k],ss(.46f,.54f,v));m3(g,D1,ss(.56f,.62f,v+.05f*(1-fabsf(N[1]))));m3(m,g,ld);
