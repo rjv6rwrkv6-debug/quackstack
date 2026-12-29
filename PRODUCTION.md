@@ -15,6 +15,13 @@ Goal: the most views per video, and an early answer on whether this channel can 
 - Check motion as well as stills (strips at 10 fps round every fast part) and look for parts that cut into each other.
 - He trusts the maker: publish and tidy without asking him to confirm. Videos can be taken off the page with the `Hide videos` action (`tools/tidy.py`), which makes them private and never deletes. Do not hide a video younger than 72 h. **Not working yet (26 Dec 2026):** the YouTube key may upload and read but not change videos (403, insufficient scopes). Do not run the action again until the owner says he has made a key with the `youtube` scope.
 
+## What the owner asked for (30 Dec 2026): more intense
+- He likes the view counts and wants every film **more intense** from now on. `queue/0017-do-not-blink/` (red version) is the example.
+- First frame: danger at once (something huge, too close, falling, chasing, or about to bite), strong contrast, one screaming color. A cute character standing still is not enough.
+- One real shock in the first half and a bigger one at the end; a short quiet second just before each. Something new at least every second; aim for 11 to 14 s.
+- Sound pushes too: heartbeat, silence, then the hit. Title in the same tone, still true to the video.
+- Intense means tension, scale, speed and surprise. No blood or gore, nothing sexual, no cruelty, no false titles: those cost the ads the channel is trying to earn.
+
 ## Look (raised on 25 Dec 2026)
 - `queue/0002-hungry-duck/` is the new minimum for any film with a character. Build those with `tools/toon/` (read its README). Flat 2D like 0001 is only for puzzles and data.
 - **Vary the cast (owner, 26 Dec 2026: characters are fine, but only ducks is dull).** This replaces the old rule that the yellow duck is the mascot of every film.

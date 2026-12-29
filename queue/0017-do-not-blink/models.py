@@ -77,6 +77,9 @@ INKC=A(48,20,56)
 def grinc(u,v):   # two rows of big teeth
     e=np.abs(u)**2.6+np.abs(v+.18*(u*u-.4))**2.6;q=np.abs(((u*4.0+.5)%1)-.5);C=np.tile(A(255,250,228),(len(u),1));C[(q<.075)|(np.abs(v+.18*(u*u-.4)-.02)<.085)]=A(120,70,120);C[e>.74]=INKC;return C
 M['mgrin']=patch(1.66,.285,.125,grinc,shape=lambda u,v:np.abs(u)**2.6+np.abs(v+.18*(u*u-.4))**2.6)
+def fangc(u,v):   # the same mouth as he looks from far away: shut fangs
+    w=v+.30*(u*u-.4);e=np.abs(u)**2.6+np.abs(w)**2.6;z=np.abs(((u*3.5)%1)-.5)*2;C=np.tile(A(255,252,236),(len(u),1));C[np.abs(w-(z-.5)*1.05)<.12]=A(70,10,44);C[e>.78]=INKC;return C
+M['mfang']=patch(1.64,.335,.20,fangc,step=.0028,shape=lambda u,v:np.abs(u)**2.6+np.abs(v+.30*(u*u-.4))**2.6)
 def openc(u,v):
     e=np.abs(u)**2.2+np.abs(v)**2.2;C=np.tile(A(120,18,52),(len(u),1));C[(v+.75)/.62+(u/.75)**2*.5<1]=A(255,112,132);C[(v>.48)&(np.abs(u)<.8)]=A(255,250,228);C[e>.80]=INKC;return C
 M['mopen']=patch(1.62,.175,.185,openc,shape=lambda u,v:np.abs(u)**2.2+np.abs(v)**2.2)

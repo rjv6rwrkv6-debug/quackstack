@@ -16,20 +16,20 @@ def keys(t,*k):
     return k[-1][1]
 win=lambda t,a,b,d=.1:min(seg(t,a,a+d),1-seg(t,b-d,b))
 # ---------------- the clock ----------------
-TEND=13.8;NF=414
-SHUT=[1.60,2.98,4.42,5.92,7.42];DS=[.10,.10,.12,.14,.16];OPEN=[1.98,3.40,4.92,6.38,7.84];DO=.12   # the five 'blinks'
-THUD=4.62;BITE,GRAB,YANK,WHIP=9.35,10.02,10.22,10.50;OUT=10.62;SNAP=10.74;POP=12.42;WAKE=12.50;LUNGE,GULP=12.92,13.20;REOPEN=13.62
+TEND=12.0;NF=360
+SHUT=[1.25,2.32,3.38,4.52,5.58];DS=[.10,.10,.10,.08,.12];OPEN=[1.56,2.62,3.68,4.72,5.96];DO=.10   # the five 'blinks'
+BITE,GRAB,YANK,WHIP=7.30,7.92,8.10,8.38;OUT=8.50;SNAP=8.62;POP=9.96;WAKE=10.04;ROAR,LUNGE,GULP=10.36,11.24,11.50;REOPEN=11.84
 REST=[-.34,-.29,-.23,-.17,-.11,-.05]
 def stage(t): return sum(t>=a+d for a,d in zip(SHUT,DS))
 def jaw(t):   # 0 open .. 1 shut
-    if t>=GULP: return mix(1,REST[0],io(seg(t,REOPEN,TEND-.01)))
-    if t<1.4: return REST[0]+.20*win(t,.82,1.12,.13)
+    if t>=GULP: return mix(1,REST[0],io(seg(t,REOPEN,TEND-.03)))
+    if t<1.0: return REST[0]+.20*win(t,.55,.83,.12)
     for i,(a,d,o) in enumerate(zip(SHUT,DS,OPEN)):
         if a<=t<o+DO: return mix(REST[i],1,io(seg(t,a,a+d))) if t<o else mix(1,REST[i+1],eo(seg(t,o,o+DO)))
     c=REST[stage(t)]+.012*math.sin(t*5)
     if t>BITE: c+=.40*io(seg(t,BITE,BITE+.75))+.012*math.sin(t*70)*seg(t,BITE+.5,BITE+.75)
     return c
-def glow(t): return keys(t,(0,.0),(2.9,.02),(4.4,.05),(5.9,.10),(7.4,.18),(8.3,.35),(BITE,.45),(BITE+.35,1.),(GULP,1),(GULP+.05,0)) if t<GULP else 0.
+def glow(t): return keys(t,(0,.0),(2.3,.02),(3.4,.05),(4.5,.10),(5.6,.18),(6.4,.35),(BITE,.45),(BITE+.35,1.),(GULP,1),(GULP+.05,0)) if t<GULP else 0.
 # ---------------- drawing helpers ----------------
 _tn=[0]
 def tube(P,r,col,**f):
@@ -66,49 +66,50 @@ def sign(M,front,k=1.):
 def pose(k,t):   # -> parts, eye height of the camera target
     p=dict(B0);o=[];tr=math.sin(t*46)
     if k==0:
-        G=T(.02,0,-6.0);w=t if t<TEND/2 else t-TEND;p.update(lean=.10,by=-.03,A=(-.60,1.02,.18),Ak='fist',B=(.52,1.98,.42),Bk='point',Br=-.06,Bx=.25,Be=(.35,-.25,0),ps=.62,es=1.08,m='mgrin',FL=(-.24,0,.10),FR=(.22,0,-.05),gx=.0);bl=.96
+        G=T(.02,0,-6.0);w=t if t<TEND/2 else t-TEND;p.update(lean=.16,by=-.03,A=(-.60,1.02,.18),Ak='fist',B=(.52,1.98,.42),Bk='point',Br=-.06,Bx=.25,Be=(.35,-.25,0),ps=.34,es=1.12,m='mfang',FL=(-.24,0,.10),FR=(.22,0,-.05),gx=.0);bl=.96
         o+=sign(G@T(-.62,1.70,.12)@R(rotz(.10+.006*tr)),0,bl)
     elif k==1:   # caught on tiptoe
-        a=t-OPEN[0];wb=.05*math.sin(a*9)*(1-.3*seg(a,0,1));G=T(-.06,0,-4.35);p.update(tilt=-.13+wb,by=.05,FL=(-.16,.0,.0),FR=(.42,.62,.30),fr=-.35,A=(-.86,1.30+wb*2,.30),Ak='fist',Ar=.5,B=(.86,1.72-wb*2,.25),Bk='open',Br=-.55,ps=.6,es=1.08,m='mgrin',gx=0 if a<.55 else keys(a,(.55,0),(.62,.8),(.80,.8),(.88,0)),gy=0 if a<.55 else keys(a,(.55,0),(.62,-.8),(.80,-.8),(.88,0)),Ae=(-.2,-.2,0),Be=(.2,-.2,0));bl=1.
+        a=t-OPEN[0];wb=.03*math.sin(a*9)*(1-.3*seg(a,0,1));G=T(-.06,0,-4.35);p.update(tilt=-.13+wb,by=.05,FL=(-.16,.0,.0),FR=(.42,.62,.30),fr=-.35,A=(-.86,1.30+wb*2,.30),Ak='fist',Ar=.5,B=(.86,1.72-wb*2,.25),Bk='open',Br=-.55,ps=.34,es=1.12,m='mfang',Ae=(-.2,-.2,0),Be=(.2,-.2,0));bl=1.
         o+=sign(G@T(-.98,1.62+wb*2,.34)@R(rotz(.62+wb)),0)
     elif k==2:   # caught in the air
-        a=t-OPEN[1];G=T(.04,.50-.02*seg(a,0,1),-3.15);p.update(lean=.24,tilt=.06,FL=(-.46,.30,-.55),flr=.9,FR=(.36,.10,.62),fr=-.45,A=(-.80,1.95,.10),Ak='fist',Ar=.25,B=(.78,1.32,.55),Bk='open',Br=-.7,ps=.55,es=1.16,m='mopen',hat=.10+.02*math.sin(a*6),gy=keys(a,(.32,.0),(.40,-1),(.66,-1),(.74,0)),sw=max(0,a-.36) if a>.36 else 0,Ae=(-.3,-.1,-.1),Be=(.3,-.2,0));bl=1.
+        a=t-OPEN[1];G=T(-.04,.42,-3.05+.10*seg(a,0,1));p.update(lean=.24,tilt=.06,FL=(-.46,.30,-.55),flr=.9,FR=(.36,.10,.62),fr=-.45,A=(-.80,1.95,.10),Ak='fist',Ar=.25,B=(.50,1.40,1.35),Bk='open',Br=-.25,Bx=.25,ps=.34,es=1.18,m='mfang',hat=.10+.02*math.sin(a*6),Ae=(-.3,-.1,-.1),Be=(.3,-.2,0));bl=1.
         o+=sign(G@T(-.62,2.52,.10)@R(rotz(-.10+.01*tr)),0)
-    elif k==3:   # the floor got him
-        a=t-OPEN[2];jig=.03*osc(a+.02,34,4);G=T(0,0,-2.75)@Sc(1.42-jig,.43+jig,1.2);p.update(by=-.42,FL=(-.42,0,.42),FR=(.42,0,.42),A=(-.66,.30,.55),Ak='open',Ar=.9,B=(.66,.30,.55),Bk='open',Br=-.9,ps=.60,es=1.06,m='mwave',gx=keys(a,(.40,0),(.48,-.7),(.66,-.7),(.74,.7),(.92,.7),(1.0,0)),gy=.2,lid=.0,Ae=(-.2,.3,.1),Be=(.2,.3,.1),hat=.02);bl=1.
-        o+=sign(T(.42,1.72,-3.05)@R(rotz(-.16+.10*osc(a+.02,17,2.6))),0)
-    elif k==4:   # so close, and the wrong side
-        a=t-OPEN[3];G=T(0,-.02,-2.72);p.update(by=-.22,lean=.10,A=(-.60,1.02,.62),Ak='fist',B=(.60,1.02,.62),Bk='fist',Ax=.3,Bx=.3,ps=.9,es=1.12,m='msmile',gx=0,gy=keys(a,(.50,0),(.56,-.95),(.80,-.95),(.86,0)),lid=keys(a,(.50,0),(.86,0)),blink=0,sw=0 if a<.80 else a-.78,FL=(-.26,0,.05),FR=(.26,0,.05),Ae=(-.35,-.3,-.1),Be=(.35,-.3,-.1))
-        if a>.84: p.update(ps=.55,es=1.24)
-        o+=sign(G@T(0,1.18,.66)@R(rotx(-.05)@rotz(.03)),0);bl=1.
+    elif k==3:   # nobody
+        a=t-OPEN[2];o+=sign(T(.18,.06,-2.9)@R(roty(.5))@R(rotx(pi/2)),0);o.append(I('hat',T(-.42,.03,-2.35)@R(roty(a*5*math.exp(-a*1.5)))@R(rotz(.10*math.sin(a*19)*math.exp(-a*2))),shade=(.72,.52,.62),line=4,flags=H_,rim=.4));return o
+    elif k==4:   # above us
+        a=t-OPEN[3];q=.03*osc(a+.01,40,5);G=T(.0,3.16+.10*math.exp(-a*14),-1.80+.16*seg(a,0,.9))@R(rotz(pi+.05*math.sin(a*7)));p.update(m='mfang',es=1.12+q*2,ps=.30+.02*tr,gx=0,gy=0,sq=1+q,A=(-.50,2.06,.42),Ak='open',Ar=.25+.05*tr,B=(.50,2.06,.42),Bk='open',Br=-.25-.05*tr,Ae=(-.3,-.1,0),Be=(.3,-.1,0),hat=-9);bl=1.
     else:
         a=t-OPEN[4];G=T(0,-.02,-2.72);pk=.05*abs(math.sin(a*11))*(a<1.5);p.update(by=-.22,lean=.10,A=(-.62,1.02,.62),Ak='fist',Ax=.3,B=(.62-pk,1.40,.80),Bk='point',Br=.95,ps=.55,es=1.2,sw=a+.1,gx=.45 if a<1.35 else 0,gy=-.7 if a<1.35 else keys(a,(1.35,-.7),(1.42,1.0),(1.75,1.0),(1.82,-1.),(2.1,0)),m='mgrin',FL=(-.26,0,.05),FR=(.26,0,.05),Ae=(-.35,-.3,-.1),Be=(.45,-.1,-.1));bl=1.
         dr=seg(t,GRAB-.16,GRAB+.12);S_=G@T(-1.2*dr*dr,1.20-2.0*dr*dr,.66)@R(rotx(-.05)@rotz(-.03+.9*dr));o+=sign(S_,1)
         if t>GRAB-.16:
             u=eo(seg(t,GRAB-.12,GRAB+.06));v=ei(seg(t,YANK,WHIP));p.update(A=tuple(mix(V3(-.62,1.02,.62),V3(-.42,1.18,2.04),u)),B=tuple(mix(V3(.62,1.40,.80),V3(.42,1.18,2.04),u)),Ak='open',Bk='open',Ar=mix(0,-.35,u),Br=mix(.95,.35,u),Ax=.35*u,Bx=.35*u,m='mopen',lean=.10+.30*u-.45*v,es=1.25,ps=.5,gx=0,gy=0)
     o+=bell(p,G,bl);return o
-CAMK={0:(1.38,.98),1:(1.36,1.0),2:(1.62,1.0),3:(.92,.93),4:(1.42,1.),5:(1.36,1.)}   # what the camera looks at (height at the distance of the bellhop), zoom
-DZ={0:6.0,1:4.35,2:3.15,3:2.6,4:2.1,5:2.05}
+CAMK={0:(1.38,.98),1:(1.36,1.0),2:(1.62,1.0),3:(1.25,1.),4:(1.22,1.),5:(1.36,1.)}   # what the camera looks at (height at the distance of the bellhop), zoom
+DZ={0:6.0,1:4.35,2:3.15,3:3.0,4:1.6,5:2.05}
 EYE=V3(0,1.22,0);FOV=math.radians(58)
 def camera(eye,tgt,fov,shake=(0,0),ext=3.6,light=(-.38,.78,.52)):
     d=np.linalg.norm(eye-tgt);v=(eye-tgt)/d;f=s.cam_frame(list(tgt),d,math.asin(v[1]),math.atan2(v[0],v[2]),fov,46,ext=ext,light=light,shake=shake);f.R=1e-4;return f
 def room(dz=0): return [I('room',T(0,0,dz),line=0,flags=FL|NOSHADOW,rim=0),I('floor',T(0,0,dz),shade=(.60,.52,.74),line=0,flags=NOFOG|NOINK,rim=0),I('lift',T(0,0,dz),line=0,flags=FL|NOSHADOW,rim=0),I('doors',T(0,0,dz),shade=(.86,.80,.92),line=2.2,flags=NOFOG|NOSHADOW,rim=0),I('lamps',T(0,0,dz),shade=(.92,.86,.80),line=2.2,flags=NOFOG|NOSHADOW,rim=0,emis=.3)]
+def grade(im,he,t,k):   # red emergency light, darker at every blink; eyes and teeth stay white. It goes when the sign explains it
+    H,W=im.shape[:2];x=im.astype(np.float32)/255;h=he[...,None]/255.;a=t-(OPEN[k-1] if k else -1);fl=1-.45*(math.sin(a*61)>.2)*(a<.22)*(k>0)-.10*(math.sin(2*pi*t/TEND*14)>.4);w=[.80,.90,1.,1.10,1.0,.55][k]*(1-.6*seg(t,BITE,BITE+.5));Y,X=np.mgrid[0:H,0:W]
+    lum=x.mean(2,keepdims=True);g=x*.45+lum*.55;far=np.exp(-(((X/W-.5)/.30)**2+((Y/H-.52)/.24)**2))[...,None];bg=g*np.array([1.18,.16,.20])*(.62+.75*far)*fl;bg=x*(1-min(1,w*.93))+bg*min(1,w*.93)
+    keep=np.clip((x.min(2,keepdims=True)-.72)/.12,0,1);fg=x*np.array([.92,.50,.66])*(.90);fg=fg*(1-keep)+x*np.array([1,.97,.95])*keep;fg=x*(1-min(1,w))+fg*min(1,w);return (np.clip(bg*(1-h)+fg*h,0,1)*255).astype(np.uint8)
 def pov(t):
     k=stage(t) if t<GULP else 0;_tn[0]=0;y,z=CAMK[k];br=.018*math.sin(2*pi*t/TEND*9);a=t-(OPEN[k-1] if k else 0);v=ei(seg(t,YANK,WHIP));e=EYE+V3(0,br,-.35*v)
-    if k==4: y=keys(a,(0,1.46),(.9,1.42))
     if k==5: y=keys(a,(0,1.22),(1.5,1.22),(2.0,1.36))
     fv=FOV*z*keys(a,(0,1.0),(1.4,.955)) if k else FOV*mix(.94,.90,seg(t if t<9 else 0,0,1.6));sh=np.zeros(2)
-    if k==3: sh+=0*sh
+    if k==4: sh+=(44*math.exp(-a*5)+7)*V3(math.sin(t*89),math.cos(t*77),0)[:2]
     if t>BITE and k==5: sh+=9*seg(t,BITE,BITE+.7)*V3(math.sin(t*83),math.cos(t*71),0)[:2]+30*osc(t-GRAB,60,6)*V3(1,.6,0)[:2]
-    f=camera(e,V3(0,y+br,-DZ[k]),fv,sh,ext=3.4);f.L[:]=norm(V3(-.38,.78,.52))
+    lx=keys(a,(.10,0),(.24,-.62),(.42,-.62),(.60,.62),(.78,.62)) if k==3 else 0;f=camera(e,V3(lx,y+br,-DZ[k]),fv,sh,ext=3.4);f.L[:]=norm(V3(-.38,.78,.52))
     if k in(0,1): f.ext=3.4
-    im,he=s.render(f,room()+pose(k,t));return im,f
+    im,he=s.render(f,room()+pose(k,t));return grade(im,he,t,k),f
 # ---------------- outside: the beast ----------------
 def beast(t):
     z=0;op=.0;a=t-SNAP
     if t<SNAP: op=mix(.95,.0,ei(seg(t,SNAP-.10,SNAP)))
-    br=.5-.5*math.cos((t-SNAP)*2*pi/.84);sn=br if SNAP+.2<t<POP else 0;sq=1-.10*osc(a,26,7)+.02*sn;L=0
-    if t>LUNGE-.14: x=seg(t,LUNGE-.14,LUNGE);z=-.35*io(x)*(1-seg(t,LUNGE,GULP))+4.6*ei(seg(t,LUNGE,GULP));op=1.15*io(seg(t,LUNGE-.05,LUNGE+.14));sq=1-.08*x*(t<LUNGE)
+    br=.5-.5*math.cos((t-SNAP)*2*pi/.62);sn=br if SNAP+.2<t<POP else 0;sq=1-.10*osc(a,26,7)+.02*sn;L=0
+    if ROAR-.1<t<LUNGE: u=io(seg(t,ROAR-.03,ROAR+.09))*(1-.55*seg(t,LUNGE-.14,LUNGE));op=(.70+.05*math.sin(t*75))*u;z=.55*u;sq=1-.10*seg(t,ROAR-.10,ROAR-.03)*(1-u)+.05*u
+    if t>LUNGE-.14: x=seg(t,LUNGE-.14,LUNGE);z=mix(.55,-.25,io(x))*(1-seg(t,LUNGE,GULP))+4.6*ei(seg(t,LUNGE,GULP));op=max(op,1.15*io(seg(t,LUNGE-.05,LUNGE+.12)));sq=1-.08*x*(t<LUNGE)
     aw=t>=WAKE;G=T(0,0,z)@Sc(1/math.sqrt(sq),sq,1);J=1.02;hz=-1.15;f=dict(shade=(.80,.50,.62),line=4.8,flags=N_,rim=.30);up=G@T(0,J+.02*sn,hz)@R(rotx(-.62*op))@T(0,0,-hz);lo=G@T(0,J-.02*sn,hz)@R(rotx(.42*op))@T(0,0,-hz)
     tf=dict(shade=(.86,.80,.94),line=3.,flags=N_|NOSHADOW,rim=0);o=[I('bbody',G,**f),I('bup',up,**f),I('blo',lo,**f),I('lipu',up,**f),I('lipl',lo,**f)]
     if op>.03: o+=[I('btong',lo@T(0,-.05,.35)@R(rotx(-.10)),shade=(.82,.56,.72),line=3.4,flags=N_|NOSHADOW,rim=0,spec=.3),I('blob',G@T(0,J+.1,-.25)@Sc(1.16,1.05*min(1,op*1.5),.70),(.24,.03,.12),(1,1,1),0,FL|NOSHADOW)]
@@ -116,7 +117,7 @@ def beast(t):
     for i,(x,zz) in enumerate(md.LT): h=(.27 if i%2 else .20)*(1 if op>.05 else .85);o.append(I('tooth',lo@T(x,-.03,zz+.01)@Sc(.30,h,.24),**tf))
     wake=eo(seg(t,WAKE,WAKE+.09));cl_=(.965,.361,.18)
     for g in(-1,1):
-        if op>.75: break
+        if op>.80: break
         e=up@T(g*.52,.90,.80)@R(rotx(-.18)@roty(g*.10))
         if not aw: o.append(I('ball',e@Sc(.335,.32,.22),cl_,(.80,.50,.62),4.,N_,rim=.3));o+=[I('blob',e@T(.29*math.sin(x),-.10-.07*math.cos(x),.185*math.cos(x)**.5+.02)@Sc(.034,.028,.03),(.24,.07,.16),(1,1,1),0,FL|NOSHADOW) for x in np.linspace(-1.15,1.15,41)]
         else: o+=eye(e,.335*(1+.14*osc(t-WAKE,30,8)),0,keys(t,(WAKE+.12,0),(WAKE+.2,-.25)),mix(1.,.72,wake),mix(1.0,.42,wake),-g*.28,0,cl_,(.80,.50,.62),4.,iris=(.98,.62,.10),hero=0)
@@ -130,10 +131,11 @@ def out(t):
     G=T(.86,.29,2.75)@R(rotz(pi/2))@R(roty(.30))@Sc(.70)
     p.update(FL=(-.22,.02,.10),FR=(.20,.10,.35),A=(-.16,1.28,.50),Ak='open',Ar=-.9,Ax=.0,B=(.34,2.22,.40),Bk='open',Br=1.9,sq=1+.035*br,ps=.9,m='mopen' if br>0 else 'msmile',lid=.45,gx=0,gy=0,Ae=(-.2,-.1,.2),Be=(.45,.0,.2),hat=0)
     if t<SNAP+.12: p.update(lid=0,es=1.2,ps=.6,m='mopen')
-    if w: p.update(lid=0,es=1.25,ps=.45,m='mgrin',sq=1,gx=keys(t,(WAKE+.05,0),(WAKE+.12,.9)),sw=t-WAKE+.05,tilt=.012*math.sin(t*80),B=(.62,1.75,.3),Br=-.4)
-    y=keys(t,(SNAP,1.12),(12.4,1.10),(LUNGE,1.14),(GULP,1.1));zc=keys(t,(OUT,6.5),(SNAP+.3,6.6),(12.4,6.3),(WAKE,6.3),(WAKE+.15,6.0),(LUNGE,6.1),(GULP,5.8));sh=np.zeros(2)
+    if w: p.update(lid=0,es=1.25,ps=.45,m='mgrin',sq=1,gx=keys(t,(WAKE+.05,0),(WAKE+.12,.9)),sw=t-WAKE+.05,tilt=(.012+.03*(t>ROAR))*math.sin(t*80),B=(.62,1.75,.3),Br=-.4)
+    y=keys(t,(SNAP,1.12),(POP,1.10),(WAKE,1.14),(ROAR+.1,1.24),(LUNGE,1.24),(GULP,1.1));zc=keys(t,(OUT,6.5),(SNAP+.3,6.6),(POP,6.3),(WAKE+.12,5.8),(ROAR,5.8),(ROAR+.12,5.3),(LUNGE,5.0),(GULP,5.6));sh=np.zeros(2)
     for q,am,d in((SNAP,46,6),(WAKE,16,9),(LUNGE,20,5)):
         if 0<t-q<1.2: sh+=am*math.exp(-(t-q)*d)*np.array([math.sin((t-q)*83),math.cos((t-q)*71)])
+    sh+=34*win(t,ROAR,LUNGE,.08)*np.array([math.sin(t*97),math.cos(t*83)])
     f=camera(V3(-.05,keys(t,(LUNGE,1.75),(GULP,1.25)),zc),V3(0,y,1.2),math.radians(52),sh,ext=4.6,light=(-.42,.72,.60));im,he=s.render(f,room(6)+b+bell(p,G,1.,4.));return im,f,up
 def proj(f,P):
     q=np.array(P)-np.array(f.cam[:]);z=q@np.array(f.f[:]);return np.array([f.cx+f.focal*(q@np.array(f.r[:]))/z,f.cy-f.focal*(q@np.array(f.u[:]))/z]),f.focal/z
@@ -165,13 +167,13 @@ def text(tx,sz,co):
     if (tx,sz,co) not in _c: im=Image.new('RGBA',(1300,420),(0,0,0,0));ImageDraw.Draw(im).text((650,210),tx,font=ImageFont.truetype(md.FONT,sz),anchor='mm',fill=co,stroke_width=max(9,sz//8),stroke_fill=(44,18,62,255));_c[tx,sz,co]=np.asarray(im).astype(np.float32)
     return _c[tx,sz,co]
 Wt=(255,255,255);Yl=(255,218,60);Rd=(255,92,84)
-TXT=[(-9,SHUT[0]+.05,"DON'T BLINK",136,Wt,.088,-2),(-9,SHUT[0]+.05,'10 M',118,Yl,.158,0)]+[(OPEN[i]-.02,SHUT[i+1]+.05,'%d M'%n,170,Yl if n>2 else Rd,.105,0) for i,n in enumerate((6,3,2,1))]+[(SNAP+.10,POP-.05,'NOT EYELIDS.',118,Yl,.088,-3),(REOPEN+.0,99,"DON'T BLINK",136,Wt,.088,-2),(REOPEN+.0,99,'10 M',118,Yl,.158,0)]
+TXT=[(-9,SHUT[0]+.05,"DON'T BLINK",136,Wt,.088,-2),(-9,SHUT[0]+.05,'10 M',118,Yl,.158,0)]+[(OPEN[i]-.02,SHUT[i+1]+.05,'%d M'%n,170,Yl if n>2 else Rd,.105,0) for i,n in enumerate((6,3)) if 1]+[(OPEN[2]-.02,SHUT[3]+.05,'? M',190,Rd,.105,0),(OPEN[3]-.02,SHUT[4]+.05,'0 M',230,Rd,.115,-4)]+[(SNAP+.10,POP-.05,'NOT EYELIDS.',118,Yl,.088,-3),(REOPEN+.0,99,"DON'T BLINK",136,Wt,.088,-2),(REOPEN+.0,99,'10 M',118,Yl,.158,0)]
 def base(t):
     if t<OUT-.12 or t>=GULP:
         tt_=t if t<GULP else t-TEND
         if GULP<=t<REOPEN-.01: return np.zeros((s.GH,s.GW,3),np.uint8)
         im,f=pov(t if t<GULP else 0.);H,W=im.shape[:2];k=stage(t) if t<GULP else 0
-        if k in(3,4,5) and t<BITE+.4:   # it drools
+        if k in(3,5) and t<BITE+.4:   # it drools
             a=t-OPEN[k-1];y=jaw(t)*.5-.02;l=[.07,.11,.13][k-3]+[.05,.07,.06][k-3]*a;x=[.80,.14,.90][k-3];im=drool(im,x,y,l,[.026,.034,.036][k-3])
         cs=[jaw(t+(j/8-.5)/FPS) if t<GULP else jaw(min(TEND-.001,t+(j/8-.5)/FPS)) for j in range(8)];v=max(cs)-min(cs);z=1+7*ei(seg(t,YANK+.04,WHIP))
         if min(cs)>.985: return np.zeros_like(im)
@@ -179,7 +181,7 @@ def base(t):
         return im
     im,f,up=out(t);H,W=im.shape[:2]
     if SNAP+.25<t<POP+.10:   # the bubble at his nose
-        br=.5-.5*math.cos((t-SNAP)*2*pi/.84);P,sc=proj(f,ap(up,V3(.27,.60,1.62)));r=sc*(.12+.24*br*eo(seg(t,SNAP+.25,SNAP+.6)));P=P+[r*.75,r*.55]
+        br=.5-.5*math.cos((t-SNAP)*2*pi/.62);P,sc=proj(f,ap(up,V3(.27,.60,1.62)));r=sc*(.12+.24*br*eo(seg(t,SNAP+.25,SNAP+.6)));P=P+[r*.75,r*.55]
         if t>POP-.30 and t<POP: r=sc*(.18+.34*seg(t,POP-.30,POP))
         P=P.astype(int)
         if t<POP: ov=im.copy();cv2.circle(ov,tuple(P),int(r),(176,232,250),-1,cv2.LINE_AA);im=cv2.addWeighted(ov,.55,im,.45,0);cv2.circle(im,tuple(P),int(r),(60,50,96),max(1,int(W*.006)),cv2.LINE_AA);cv2.ellipse(im,(int(P[0]-r*.38),int(P[1]-r*.40)),(max(1,int(r*.20)),max(1,int(r*.12))),-45,0,360,(255,255,255),-1,cv2.LINE_AA)
@@ -196,10 +198,11 @@ def final(t):
         im=(acc/n).astype(np.uint8)
     else: im=base(t)
     H,W=im.shape[:2];z=1.;ln=0.
-    for h,am,l in((GRAB,.05,.6),(SNAP,.10,1.),(WAKE,.05,.7)):
+    for h,am,l in((OPEN[3],.22,1.),(GRAB,.05,.6),(SNAP,.10,1.),(WAKE,.05,.7),(ROAR+.05,.12,1.)):
         a=t-h
         if 0<=a<.5: z=max(z,1+am*math.exp(-a*11));ln=max(ln,l*(1-a/.35))
     if YANK<t<WHIP: ln=max(ln,.9)
+    if ROAR<t<LUNGE: ln=max(ln,.75)
     if LUNGE<t<GULP: ln=.7
     if 0<=t-SNAP<.045: im=cv2.addWeighted(im,.55,np.full_like(im,255),.45,0)
     if z>1.002: im=cv2.warpAffine(im,np.float32([[z,0,W*.5*(1-z)],[0,z,H*.5*(1-z)]]),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
@@ -213,8 +216,8 @@ def final(t):
     for a,b,tx,sz,co,yy,rot in TXT:
         if a<=t<b:
             q=1 if a<0 or a==REOPEN else seg(t,a,a+.18);k=(.5+.5*eo(q)+.16*math.sin(pi*q))*W/1080
-            if tx=='1 M' or tx=='2 M': k*=1+.03*math.sin((t-a)*16)
-            if tx[0]=='D' and .82<t<1.2: k*=1+.10*win(t,.82,1.15,.1)
+            if tx in('? M','0 M'): k*=1+.06*math.sin((t-a)*24)
+            if tx[0]=='D' and .5<t<.95: k*=1+.10*win(t,.55,.88,.1)
             al=(1-seg(t,b-.06,b)) if a!=REOPEN else 1.;M_=cv2.getRotationMatrix2D((650,210),-rot,k);M_[:,2]+=np.array([W*.5-650,H*yy-210]);q=cv2.warpAffine(text(tx,sz,co),M_,(W,H),flags=cv2.INTER_AREA if k<1 else cv2.INTER_LINEAR);h=int(H*.27);A=q[:h,:,3:]/255*al;im=im.copy();im[:h]=(im[:h]*(1-A)+q[:h,:,:3]*A).astype(np.uint8)
     return im
 def sheet(out_,ts,co=8,w=270):
