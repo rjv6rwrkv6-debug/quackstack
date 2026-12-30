@@ -2,7 +2,7 @@
 Goal: the most views per video, and an early answer on whether this channel can be monetised. One excellent, original Short per run, added to `queue/`. The GitHub action publishes; production never does.
 
 ## What our own numbers say (25 Dec 2026, 38 videos)
-- With hourly posting, the first 3 to 5 videos of a day got about 950 to 2,400 views each. Nearly everything after that got under 10. So: **3 a day, 8 hours apart.** Do not add slots unless `stats.json` shows that all three keep getting distribution.
+- With hourly posting, the first 3 to 5 videos of a day got about 950 to 2,400 views each. Nearly everything after that got under 10. So: **4 a day, 6 hours apart** (the owner asked for more on 30 Dec 2026; it was 3 a day before). Check on 3 Jan 2027: compare the videos posted from 31 Dec on with the ones before, at the same age. If the median falls by half or the fourth video of the day stays under 100 views, tell the owner and propose going back to 3. Do not add more slots without his word.
 - Best so far: a visual puzzle with a question (one solid, three shadows: 2,433), character surprises with a twist (rabbit magic, missed jumps, the ref who banned circles, the duck and the claw: 1,400 to 2,300).
 - **First breakout (26 Dec 2026): `0002b-real-or-fake`, 23,015 views in 18 hours, about ten times anything else.** What it has: a question the viewer can answer in the first second, one big readable shadow, a wrong first answer, then a reveal that changes the rule. `0009-wrong-sheep` tests that structure with a new rule (the shadow belongs to the neighbour), cast and place. If it also does well, make more guess-then-reveal films, each with its own rule. Do not remake the wall-shadow gag itself a third time.
 - **New best (30 Dec 2026): `0013-smaller-every-roar`, 39,877 views in 24 hours.** `0015` had 7,510 in 7.5 hours, `0002` is at 21,066. What they share: one action, one visible size that changes every time, a number on screen, and an ending that explains the first frame. `0018-every-hit-doubles` tests this with a growing ball. If it also does well, make more films of the kind 'every X changes the size of Y', each with its own rule and cast.
@@ -60,6 +60,10 @@ Goal: the most views per video, and an early answer on whether this channel can 
 11. Commit and push to `main`. Do not touch `posted.json`, `stats.json`, the workflows or old videos. Do not spend money.
 
 Do not reuse: miniature house building, GravitySelfie.
+
+## Monetisation thresholds (YouTube Help, checked 30 Dec 2026)
+- Fan funding and shopping: 500 subscribers, 3 public uploads in 90 days, and 3 million qualified Shorts views in 90 days.
+- Ad revenue: 1,000 subscribers and 10 million qualified Shorts views in 90 days; **from 1 Feb 2027 new channels need 20 million.** So one real hit counts for more than many small videos.
 
 ## What to tell the owner after every run (Korean, casual, short)
 - Yesterday's views, the best video, subscribers, and the change since the previous report (`history` in `stats.json`).
