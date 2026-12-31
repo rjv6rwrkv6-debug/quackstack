@@ -1,0 +1,1 @@
+import subprocess,sys;n=462;p=[subprocess.Popen([sys.executable,'anim.py','prev' if len(sys.argv)<2 else 'seg',str(a),str(b),f'{sys.argv[1] if len(sys.argv)>1 else "/tmp"}/s{i}.mp4']) for i,(a,b) in enumerate(((0,235),(235,n)))];print([q.wait() for q in p])
