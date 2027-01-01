@@ -9,7 +9,7 @@
 #define SM 2048
 typedef struct{int nv,nt;float*p,*n,*o;float*c;int*t;}Mesh;
 typedef struct{int mesh,flags;float m[12];float col[3],shade[3];float line,emis,spec,rim;float d[8];}Inst;
-enum{CAST=1,NOINK=2,FLAT=4,NOFOG=8,DEFORM=16,NOSHADOW=32,HERO=64,GLOBE=128,SPOT=256,SHONLY=512};
+enum{CAST=1,NOINK=2,FLAT=4,NOFOG=8,DEFORM=16,NOSHADOW=32,HERO=64,GLOBE=128,SPOT=256,SHONLY=512,GLOSS=1024};
 typedef struct{float cam[3],r[3],u[3],f[3];float focal,cx,cy;float L[3];
   double S;float space;float R;float cloudT;float fogc[3];float ext;float blob[4];float t;float dark;
   float lp[4],ax[3],spot[3];float sand,spin;}Frame; // lp: point light position, lp[3]=1 turns it on (L is then only a fill direction); ax: beam axis; spot: tan of inner and outer edge of the beam (SPOT things only), tan covered by the shadow map; sand 0..1: desert instead of grass; spin: turns the planet round the axis through the origin
@@ -201,6 +201,10 @@ void render(const Frame*fr,const Inst*in,int n,uint8_t*out,uint8_t*hero){
             for(int q=0;q<3;q++){float s=al[q]*I->shade[q]*amb;float l=al[q]*(1.0f+.05f*ss(.70f,.76f,nl));c[q]=mixf(s,l,lit);}
             float nv=cl(-dot3(N,dn),0,1);float rm=ss(.62f,.72f,1-nv)*I->rim*(.35f+.65f*lit)*ss(-.35f,.35f,N[1]+N[0]*-.4f);float rc[3]={255,252,236};m3(c,rc,cl(rm,0,1));
             if(I->spec>0){float hv3[3]={Lv[0]-dn[0],Lv[1]-dn[1],Lv[2]-dn[2]};nrm(hv3);float s=ss(.965f,.975f,dot3(N,hv3))*I->spec*sh;m3(c,rc,s);}
+            if(I->flags&GLOSS){ // balloon skin: thin and bright in the middle, deep at the edge, light from below, a curved window and a dot
+              float a=-dot3(N,dn),x=dot3(N,fr->r),y=dot3(N,fr->u),r=sqrtf(x*x+y*y),g=atan2f(y,x);float th[3]={al[0]*1.10f+22,al[1]*1.10f+22,al[2]*1.10f+22};m3(c,th,.38f*ss(.55f,.98f,a)*(.3f+.7f*lit));
+              float bo[3]={al[0]*.9f+70,al[1]*.9f+62,al[2]*.9f+78};m3(c,bo,.50f*ss(.62f,.88f,r)*ss(-.15f,-.75f,y)*ss(1.f,.95f,r));
+              float w=ss(.56f,.60f,r)*ss(.80f,.76f,r)*ss(1.80f,1.88f,g)*ss(2.75f,2.67f,g);float ex=x+.02f,ey=y-.68f;w=fmaxf(w,ss(.0075f,.0050f,ex*ex+ey*ey));float wh[3]={255,255,255};m3(c,wh,w*I->spec);}
             if(I->emis>0)m3(c,al,I->emis);
           }}
         if(!(I->flags&NOFOG)){float fo=fogf(z,fr->space);if(fo>0){float hd[3]={d[0]/ln,-sinf(dip)+.03f,d[2]/ln};nrm(hd);float sk[3];if(fo>.02f){sky(hd,sk);m3(c,sk,fo);}}}
